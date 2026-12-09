@@ -5,11 +5,11 @@ import math
 from typing import Any
 
 from ..distillation import candidate_kl, is_general_replay
-from .base import BatchContext, RiskJEVTrick, register_trick
+from .base import BatchContext, ShieldJevTrick, register_trick
 
 
 @register_trick
-class SelectiveKLTrick(RiskJEVTrick):
+class SelectiveKLTrick(ShieldJevTrick):
     name = "selective_kl_replay"
     category = "regularization"
     order = 35
@@ -21,7 +21,7 @@ class SelectiveKLTrick(RiskJEVTrick):
         "kl_field": "metadata.routing.apply_ref_kl",
         "expected_general_per_step": 46,
     }
-    repo_reference = "training/methods/riskjev/tricks/selective_kl.py"
+    repo_reference = "training/methods/shield_jev/tricks/selective_kl.py"
 
     def __init__(self, args) -> None:
         super().__init__(args)

@@ -11,7 +11,7 @@ import numpy as np
 from training.data.storage import file_identity
 
 
-SCHEMA = 'riskjev-indexed-rows-v1'
+SCHEMA = 'shield_jev-indexed-rows-v1'
 
 
 def split_files(info):

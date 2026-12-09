@@ -20,7 +20,7 @@ from .storage import digest, file_sha, read_json, write_json
 def local_baseline(config):
     from training.runtime.environment import stage_local_model
     source = Path(config['baseline']['base']).resolve()
-    cache = Path(os.environ.get('RISK_JEV_MODEL_CACHE', '/var/cache/risk-jev/models'))
+    cache = Path(os.environ.get('SHIELD_JEV_MODEL_CACHE', '/var/cache/shield-jev/models'))
     base = cache / (source.name + '-' + digest(str(source))[:12])
     stage_local_model(source, base)
     print(f'加载本地模型：{base}', flush=True)
@@ -31,10 +31,10 @@ def load_baseline(config, device, *, local_model=None):
     base = Path(local_model) if local_model is not None else local_baseline(config)
     import torch
     from safetensors import safe_open
-    from training.methods.riskjev import RiskJEVModel as DecisionModel
+    from training.methods.shield_jev import ShieldJevModel as DecisionModel
     torch.set_num_threads(1)
     torch.cuda.set_device(device)
-    from training.methods.riskjev.runtime import install_kernels
+    from training.methods.shield_jev.runtime import install_kernels
     install_kernels(inference_only=True)
     model = DecisionModel(str(base), revision=None, device=device, lora_rank=0,
         max_length=config['max_input_tokens'], candidate_token_budget=config['candidate_token_budget'])

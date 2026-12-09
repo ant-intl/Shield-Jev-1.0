@@ -24,7 +24,7 @@ def file_hash(path):
 
 def initialize(model):
     from transformers import AutoTokenizer
-    from training.methods.riskjev.prompt import render_prompt
+    from training.methods.shield_jev.prompt import render_prompt
     from training.data.launch_data import normalize_case
     global TOKENIZER, RENDER, NORMALIZE
     TOKENIZER = AutoTokenizer.from_pretrained(model, local_files_only=True)

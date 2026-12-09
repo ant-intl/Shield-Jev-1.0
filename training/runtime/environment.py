@@ -11,22 +11,22 @@ import time
 
 from training.runtime.experiment_paths import experiment_output
 
-STAGE_RECEIPT = '.risk-jev-stage.json'
+STAGE_RECEIPT = '.shield-jev-stage.json'
 _HELD_LOCKS = set()
 _HELD_LOCKS_GUARD = threading.Lock()
 
 
 def _local_cache_root(fallback_root=None):
-    for key in ('RISK_JEV_LOCAL_COMPILER_CACHE', 'RISK_JEV_CACHE_ROOT'):
+    for key in ('SHIELD_JEV_LOCAL_COMPILER_CACHE', 'SHIELD_JEV_CACHE_ROOT'):
         value = os.environ.get(key)
         if value:
             return Path(value).expanduser().resolve()
-    default_local = Path('/var/cache/risk-jev')
+    default_local = Path('/var/cache/shield-jev')
     if default_local.exists() or os.access(default_local.parent, os.W_OK):
         return default_local
     if fallback_root is not None:
-        return experiment_output(os.environ.get('RISK_JEV_RUNTIME_CACHE_ROOT', str(fallback_root))) / 'runtime'
-    return Path(os.environ.get('TMPDIR', '/tmp')).expanduser().resolve() / 'risk-jev-cache'
+        return experiment_output(os.environ.get('SHIELD_JEV_RUNTIME_CACHE_ROOT', str(fallback_root))) / 'runtime'
+    return Path(os.environ.get('TMPDIR', '/tmp')).expanduser().resolve() / 'shield-jev-cache'
 
 
 def _require_local_disk_if_supported(path):
@@ -142,7 +142,7 @@ def stage_local_model(source, target):
 
 @contextmanager
 def model_load_lock(name='model-load'):
-    if os.environ.get('RISK_JEV_DISABLE_MODEL_LOAD_LOCK') == '1':
+    if os.environ.get('SHIELD_JEV_DISABLE_MODEL_LOAD_LOCK') == '1':
         yield
         return
     custom = os.environ.get('JEV_EVAL_MODEL_LOAD_LOCK')

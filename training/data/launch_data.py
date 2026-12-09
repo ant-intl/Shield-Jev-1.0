@@ -31,7 +31,7 @@ def load_launch_data(args):
         from training.data.indexed_rows import IndexedRows, cache_files
         manifest_path = Path(args.train_data[0])
         manifest = json.loads(manifest_path.read_text())
-        if manifest.get('schema') != 'riskjev-indexed-rows-v1':
+        if manifest.get('schema') != 'shield_jev-indexed-rows-v1':
             raise ValueError('Unsupported indexed training manifest')
         cache = getattr(args, 'local_data_cache', None)
         if cache:

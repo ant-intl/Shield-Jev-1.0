@@ -21,6 +21,6 @@ models:
 
 datasets:
   - id: grc-main
-    path: ../benchmark/benchmark/risk_jev/grc/main.jsonl
+    path: ../benchmark/benchmark/shield_jev/grc/main.jsonl
     format: jsonl
     group: ALL_GRC

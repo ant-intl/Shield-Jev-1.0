@@ -66,7 +66,7 @@ def default_remote_environment(nodes, launcher):
 
 
 def _target_nas_mount(data_stores):
-    store_name = os.environ.get('RISK_JEV_NAS_STORE_NAME', 'shared-nas')
+    store_name = os.environ.get('SHIELD_JEV_NAS_STORE_NAME', 'shared-nas')
     for store in data_stores or ():
         if isinstance(store, dict) and store.get('store_name') == store_name and store.get('mount_point'):
             return Path(str(store['mount_point']).rstrip('/'))
@@ -163,7 +163,7 @@ def launch_command(source, job, name, master, nodes, attempt, experiment=None, u
             if environment.get(key) == 'lo':
                 raise ValueError(f'多节点 torchrun 作业不能设置 {key}=lo')
     if experiment is not None:
-        environment['RISK_JEV_EXPERIMENT_DIR'] = _map_remote_path(experiment, data_stores)
+        environment['SHIELD_JEV_EXPERIMENT_DIR'] = _map_remote_path(experiment, data_stores)
     remote_source = _map_remote_path(source, data_stores)
     lines = [
         '#!/usr/bin/env bash',
@@ -171,13 +171,13 @@ def launch_command(source, job, name, master, nodes, attempt, experiment=None, u
         f'cd {shlex.quote(remote_source)}',
     ]
     if activate_environment:
-        for key in ('RISK_JEV_ENVIRONMENT', 'RISK_JEV_CACHE_ROOT'):
+        for key in ('SHIELD_JEV_ENVIRONMENT', 'SHIELD_JEV_CACHE_ROOT'):
             if key in environment:
                 lines.append(f'export {key}={shlex.quote(environment[key])}')
         lines.append('source environment/activate.sh')
     else:
         lines.extend([
-            f'export RISK_JEV_SOURCE_ROOT={shlex.quote(remote_source)}',
+            f'export SHIELD_JEV_SOURCE_ROOT={shlex.quote(remote_source)}',
             f'export PYTHONPATH={shlex.quote(remote_source)}' + '"${PYTHONPATH:+:$PYTHONPATH}"',
             'export PYTHONUNBUFFERED=1',
         ])
@@ -186,13 +186,13 @@ def launch_command(source, job, name, master, nodes, attempt, experiment=None, u
     lines.extend([
         'printf "[remote-preflight] host=%s rank=%s world_size=%s master=%s:%s pet_rdzv=%s cuda_visible=%s cache=%s\\n" \\',
         '  "$(hostname)" "${RANK:-<unset>}" "${WORLD_SIZE:-<unset>}" "${MASTER_ADDR:-<unset>}" "${MASTER_PORT:-<unset>}" \\',
-        '  "${PET_RDZV_ID:-<unset>}" "${CUDA_VISIBLE_DEVICES:-<unset>}" "${RISK_JEV_CACHE_ROOT:-<unset>}"',
+        '  "${PET_RDZV_ID:-<unset>}" "${CUDA_VISIBLE_DEVICES:-<unset>}" "${SHIELD_JEV_CACHE_ROOT:-<unset>}"',
         'if command -v nvidia-smi >/dev/null 2>&1; then',
         '  nvidia-smi --query-gpu=index,name,uuid,memory.total --format=csv,noheader || true',
         'elif command -v ppu-smi >/dev/null 2>&1; then',
         '  ppu-smi || true',
         'fi',
-        'df -h /dev/shm "${RISK_JEV_CACHE_ROOT:-/var/cache/risk-jev}" 2>/dev/null || true',
+        'df -h /dev/shm "${SHIELD_JEV_CACHE_ROOT:-/var/cache/shield-jev}" 2>/dev/null || true',
     ])
     launcher = 'python'
     if job.get('launcher') == 'torchrun':
@@ -231,7 +231,7 @@ def enter_snapshot(project, source, arguments):
     if PROJECT_ROOT != project or not (source / 'training/runtime/remote_workflows.py').is_file():
         raise ValueError(f'快照缺少统一提交入口，请发布包含当前代码的快照：{source}')
     paths = [Path(path).resolve() for path in os.environ.get('PYTHONPATH', '').split(os.pathsep) if path]
-    environment = {**os.environ, 'RISK_JEV_SOURCE_ROOT': str(source),
+    environment = {**os.environ, 'SHIELD_JEV_SOURCE_ROOT': str(source),
                    'PYTHONPATH': os.pathsep.join(str(path) for path in paths if path != project)}
     os.chdir(source)
     os.execve(sys.executable, [sys.executable, '-B', '-m', 'training.runtime.remote', *arguments], environment)
@@ -301,7 +301,7 @@ def prepare_attempt(run, job, directory, identity):
         'host_network': _optional_bool(configuration, 'host_network', False),
         'data_stores': data_stores, 'target_dir_name': str(directory / 'sdk-build'),
         'after_source_copy_hook_remove_folder_list': [], 'envs': configuration.get('envs', {}),
-        'tag': configuration.get('tag', f'project=risk_jev,type={configuration["workflow"].upper()}'),
+        'tag': configuration.get('tag', f'project=shield_jev,type={configuration["workflow"].upper()}'),
     }
     source_spec = {'source_root': str(source), 'source_files': [str(module_file)]}
     write_json(directory / 'request.json', request)
@@ -341,7 +341,7 @@ def send_attempt(receipt, directory, dima):
                                             receipt['package_configuration'], dima=dima)
     if not record:
         raise RuntimeError(f'平台未返回作业编号，请核实 {receipt["name"]}')
-    url_tpl = os.environ.get('RISK_JEV_JOB_URL_TEMPLATE', '')
+    url_tpl = os.environ.get('SHIELD_JEV_JOB_URL_TEMPLATE', '')
     receipt.update(state='submitted', record_id=str(record))
     if url_tpl:
         receipt['url'] = url_tpl.format(record=record)

@@ -134,7 +134,7 @@ def run(config, rank, prefix_sources, *, prefix_recheck=True, group_prefix=False
     claims = root / 'claims'
     claims.mkdir(exist_ok=True)
     (root / 'offsets').mkdir(exist_ok=True)
-    model_path = Path(os.environ['RISK_JEV_CACHE_ROOT']) / 'models' / Path(config['baseline']['base']).name
+    model_path = Path(os.environ['SHIELD_JEV_CACHE_ROOT']) / 'models' / Path(config['baseline']['base']).name
     stage_local_model(config['baseline']['base'], model_path)
     batched.PROFILE.update(padded_tokens=config['padded_tokens'], max_sequences=config['max_sequences'])
     if group_prefix:

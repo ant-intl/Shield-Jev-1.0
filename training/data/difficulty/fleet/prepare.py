@@ -167,7 +167,7 @@ def resubmit_package(configuration, snapshot, prior_id, dima, *, command=None):
             original = 'cd ' + project + ';'
             if command.count(original) != 1:
                 raise ValueError('未识别冻结作业的源码目录')
-            command = command.replace(original, 'export PYTHONPATH="$NLL_SOURCE" RISK_JEV_SOURCE_ROOT="$NLL_SOURCE"; cd "$NLL_SOURCE";')
+            command = command.replace(original, 'export PYTHONPATH="$NLL_SOURCE" SHIELD_JEV_SOURCE_ROOT="$NLL_SOURCE"; cd "$NLL_SOURCE";')
         mount = next(Path(store['mount_point']) for store in config['data_stores']
                      if root.resolve().is_relative_to(Path(store['mount_point']).resolve()))
         env['NLL_SOURCE'] = str(mount / root.resolve().relative_to(mount.resolve()))

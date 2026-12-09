@@ -125,7 +125,7 @@ def attention_masks(prefixes, lengths, width, device, *, inference: bool = False
         masks = inference_block_masks_from_spans(prefixes, lengths, width, device, query_offset=query_offset)
         if masks is not None:
             return masks
-    elif os.environ.get("RISKJEV_TRAIN_BLOCK_ATTN", "1") != "0":
+    elif os.environ.get("SHIELD_JEV_TRAIN_BLOCK_ATTN", "1") != "0":
         from training.runtime.inference_attention import training_block_masks_from_spans
 
         masks = training_block_masks_from_spans(prefixes, lengths, width, device, query_offset=query_offset)

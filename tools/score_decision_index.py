@@ -11,9 +11,9 @@ import statistics
 import sys
 from pathlib import Path
 
-RISK_JEV_ROOT = Path(".")
-DI_KIT_ROOT = RISK_JEV_ROOT / "tools" / "decision_index_kit"
-for _p in (str(RISK_JEV_ROOT), str(DI_KIT_ROOT)):
+SHIELD_JEV_ROOT = Path(".")
+DI_KIT_ROOT = SHIELD_JEV_ROOT / "tools" / "decision_index_kit"
+for _p in (str(SHIELD_JEV_ROOT), str(DI_KIT_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -22,7 +22,7 @@ from decision_index.scoring import index02
 from decision_index.scoring.metrics import prediction
 from decision_index.suite.io import Suite, read_jsonl
 
-ELEPHANT_SPACE_JSON = Path("../benchmark/benchmark/risk_jev/jev_decision_index_v0.3/data/index.json")
+ELEPHANT_SPACE_JSON = Path("../benchmark/benchmark/shield_jev/jev_decision_index_v0.3/data/index.json")
 
 
 def merge_shards(out_dir: Path, extra_dirs=None) -> Path:

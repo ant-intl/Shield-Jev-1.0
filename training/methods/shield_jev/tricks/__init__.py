@@ -1,4 +1,4 @@
-"""Unified CMDA training trick registry for Shield-Jev / RiskJEV.
+"""Unified CMDA training trick registry for Shield-Jev / Shield-Jev 1.0.
 
 Registers only the eight paper-aligned CMDA components used by Shield-Jev-1.0-9B
 (arm23) and Shield-Jev-1.0-27B (arm26):
@@ -13,7 +13,7 @@ Registers only the eight paper-aligned CMDA components used by Shield-Jev-1.0-9B
 """
 from __future__ import annotations
 
-from .base import BatchContext, RiskJEVTrick, TRICK_REGISTRY, TrickRegistry, register_trick
+from .base import BatchContext, ShieldJevTrick, TRICK_REGISTRY, TrickRegistry, register_trick
 
 from . import (  # noqa: F401
     ce_brier,
@@ -28,7 +28,7 @@ from . import (  # noqa: F401
 
 __all__ = [
     "BatchContext",
-    "RiskJEVTrick",
+    "ShieldJevTrick",
     "TRICK_REGISTRY",
     "TrickRegistry",
     "register_trick",

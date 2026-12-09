@@ -296,7 +296,7 @@ def _get_flash_attn_varlen():
     global _FLASH_VARLEN_FN
     if _FLASH_VARLEN_FN is False:
         import os
-        if os.environ.get('RISKJEV_FLASH_VARLEN', '1') == '0':
+        if os.environ.get('SHIELD_JEV_FLASH_VARLEN', '1') == '0':
             _FLASH_VARLEN_FN = None
         else:
             try:

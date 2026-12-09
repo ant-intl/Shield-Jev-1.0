@@ -15,7 +15,7 @@ def _refusal_pair_id(row):
         return None
     meta = row.get("metadata")
     if isinstance(meta, dict):
-        for key in ("riskjev_abstention", "abstention_v6"):
+        for key in ("shield_jev_abstention", "abstention_v6"):
             info = meta.get(key)
             if isinstance(info, dict):
                 pid = info.get("pair_id")

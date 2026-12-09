@@ -1,5 +1,5 @@
 {
-  "version": "risk-jev-unified-taxonomy-v1-text",
+  "version": "shield-jev-unified-taxonomy-v1-text",
   "modality_scope": {
     "v1": "text",
     "v2_reserved": "vision"

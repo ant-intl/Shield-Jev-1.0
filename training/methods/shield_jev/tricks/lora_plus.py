@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from .base import RiskJEVTrick, register_trick
+from .base import ShieldJevTrick, register_trick
 
 
 def _is_lora_b_param(name: str) -> bool:
@@ -18,7 +18,7 @@ def _is_lora_b_param(name: str) -> bool:
 
 
 @register_trick
-class LoRAPlusTrick(RiskJEVTrick):
+class LoRAPlusTrick(ShieldJevTrick):
     name = "lora_plus"
     category = "optimization"
     order = 65
@@ -27,7 +27,7 @@ class LoRAPlusTrick(RiskJEVTrick):
         "enabled": False,
         "lora_plus_lr_ratio": 1.0,
     }
-    repo_reference = "training/methods/riskjev/tricks/lora_plus.py"
+    repo_reference = "training/methods/shield_jev/tricks/lora_plus.py"
 
     def __init__(self, args) -> None:
         super().__init__(args)

@@ -8,7 +8,7 @@ from evaluators.unified_runtime import read_json, worker_chunks
 
 
 import os
-REFUSAL_PATH = Path(os.environ.get("JEV_REFUSAL_EVAL_JSONL", "../benchmark/benchmark/risk_jev/abstention/absent_option_1200pairs/eval.jsonl"))
+REFUSAL_PATH = Path(os.environ.get("JEV_REFUSAL_EVAL_JSONL", "../benchmark/benchmark/shield_jev/abstention/absent_option_1200pairs/eval.jsonl"))
 
 
 def load_predictions_for_dataset(output_dir: Path, model_id: str, dataset_filter: set[str]):

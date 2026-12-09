@@ -9,10 +9,10 @@
       {
         "plugin": "plan_and_launch",
           "params": {
-            "trainer": "riskjev",
+            "trainer": "shield_jev",
             "execute": false,
             "nproc_per_node": 16,
-            "base_model": "/home/admin/risk-jev-models/mammoth-1",
+            "base_model": "/home/admin/shield-jev-models/mammoth-1",
             "train_data": [
               "./data/train/arm13_512k_champion/manifest.json"
             ],

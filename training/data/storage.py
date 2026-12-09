@@ -14,11 +14,11 @@ def _default_nas_root():
 
 
 _NAS_ROOT = _default_nas_root()
-DATA_ROOT = Path(os.environ.get('RISK_JEV_DATA_ROOT', str(_NAS_ROOT / 'investigation_llm/data/jev'))).expanduser().absolute()
-MERGED_ROOT = Path(os.environ.get('RISK_JEV_MERGED_ROOT', str(_NAS_ROOT / 'investigation_llm/data/jev_merge'))).expanduser().absolute()
-BENCHMARK_ROOT = Path(os.environ.get('RISK_JEV_BENCHMARK_ROOT', str(_NAS_ROOT / 'investigation_llm/benchmark'))).expanduser().absolute()
-NAS_SOURCE = os.environ.get('RISK_JEV_NAS_SOURCE', '')
-NAS_MOUNT_PREFIX = os.environ.get('RISK_JEV_NAS_MOUNT_PREFIX', '')
+DATA_ROOT = Path(os.environ.get('SHIELD_JEV_DATA_ROOT', str(_NAS_ROOT / 'investigation_llm/data/jev'))).expanduser().absolute()
+MERGED_ROOT = Path(os.environ.get('SHIELD_JEV_MERGED_ROOT', str(_NAS_ROOT / 'investigation_llm/data/jev_merge'))).expanduser().absolute()
+BENCHMARK_ROOT = Path(os.environ.get('SHIELD_JEV_BENCHMARK_ROOT', str(_NAS_ROOT / 'investigation_llm/benchmark'))).expanduser().absolute()
+NAS_SOURCE = os.environ.get('SHIELD_JEV_NAS_SOURCE', '')
+NAS_MOUNT_PREFIX = os.environ.get('SHIELD_JEV_NAS_MOUNT_PREFIX', '')
 
 
 def read_json(path):

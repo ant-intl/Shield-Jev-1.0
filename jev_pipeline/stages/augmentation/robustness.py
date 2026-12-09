@@ -145,7 +145,7 @@ def transform_option_permute(row: dict[str, Any], rng: random.Random, cfg: dict[
     meta = out.get('metadata') or {}
     is_refusal_pair = (
         'abstention_v6' in meta
-        or 'riskjev_abstention' in meta
+        or 'shield_jev_abstention' in meta
         or (meta.get('joint_component') == 'refusal' and _ABSTAIN_LABEL in opts)
     )
     if is_refusal_pair and _ABSTAIN_LABEL in opts:

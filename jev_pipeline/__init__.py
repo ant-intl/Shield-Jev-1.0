@@ -1,4 +1,4 @@
-"""Risk-JEV pluggable end-to-end data, mixture, augmentation, and training pipeline."""
+"""Shield-Jev 1.0 pluggable end-to-end data, mixture, augmentation, and training pipeline."""
 
 
 from __future__ import annotations

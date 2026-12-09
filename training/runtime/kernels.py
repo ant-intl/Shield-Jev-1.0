@@ -4,7 +4,7 @@ from inspect import unwrap
 def install_fast_kernels():
     import torch
     if torch.cuda.get_device_name().startswith('PPU-'):
-        from training.methods.riskjev.runtime import install_kernels
+        from training.methods.shield_jev.runtime import install_kernels
         install_kernels()
         return
     from transformers.models.qwen3_5 import modeling_qwen3_5 as qwen

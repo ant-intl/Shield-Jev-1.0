@@ -4,11 +4,11 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from .base import RiskJEVTrick, register_trick
+from .base import ShieldJevTrick, register_trick
 
 
 @register_trick
-class LoRARegularizationTrick(RiskJEVTrick):
+class LoRARegularizationTrick(ShieldJevTrick):
     name = "lora_regularization"
     category = "optimization"
     order = 70
@@ -19,7 +19,7 @@ class LoRARegularizationTrick(RiskJEVTrick):
         "lora_weight_decay": 0.02,
         "warmup_fraction": 0.03,
     }
-    repo_reference = "training/methods/riskjev/tricks/lora_regularization.py"
+    repo_reference = "training/methods/shield_jev/tricks/lora_regularization.py"
 
     def __init__(self, args) -> None:
         super().__init__(args)

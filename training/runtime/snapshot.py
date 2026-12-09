@@ -10,7 +10,7 @@ from training.layout import PROJECT_ROOT
 
 
 RELEASES = 'releases'
-STAMP = '.risk-jev-snapshot'
+STAMP = '.shield-jev-snapshot'
 SOURCE_DIRS = ('clients', 'core', 'environment', 'evaluators', 'jev_pipeline', 'metrics', 'rewards', 'training')
 
 

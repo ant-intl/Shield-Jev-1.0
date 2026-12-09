@@ -1,4 +1,4 @@
-"""Step-exact 4-slot RiskJEV mixer producing riskjev-indexed-rows-v1 streams.
+"""Step-exact 4-slot Shield-Jev 1.0 mixer producing shield_jev-indexed-rows-v1 streams.
 
 Supports the merged arm10-aligned 6-subslot layout:
   1A. general_anchor (Type-G2): training_family=general, joint_component=general, general_hard_supervised=False
@@ -29,7 +29,7 @@ from ...schemas.records import (
     GENERAL_HARD_THRESHOLD_DEFAULT,
     REFUSAL_OPTION_LABEL,
     ensure_v1_record,
-    validate_riskjev_routing,
+    validate_shield_jev_routing,
 )
 EXCLUDED_SOURCES_DEFAULT = frozenset({'GLEIF'})
 
@@ -92,7 +92,7 @@ def _load_merged_annotations(paths: list[str | Path]) -> dict[tuple[str, str], d
                 prev['quadrant'] = quad
     return merged
 
-INDEXED_SCHEMA = 'riskjev-indexed-rows-v1'
+INDEXED_SCHEMA = 'shield_jev-indexed-rows-v1'
 DEFAULT_MC_EXCLUDE = frozenset({'MOOCCubeX'})
 
 DEFAULT_T2_MATCHING_SOURCES = frozenset({
@@ -155,7 +155,7 @@ def _init_tokenizer_worker(model_path: str) -> None:
 
 
 def _encode_length_chunk(raw_lines: list[bytes]) -> list[int]:
-    from training.methods.riskjev.prompt import encode_row
+    from training.methods.shield_jev.prompt import encode_row
 
     out: list[int] = []
     for raw in raw_lines:
@@ -660,7 +660,7 @@ def _stamp_routing(
     }
     stamped = {**row, 'metadata': meta}
     ensure_v1_record(stamped, require_taxonomy=False)
-    validate_riskjev_routing(stamped, hard_threshold=hard_threshold, require_routing=True)
+    validate_shield_jev_routing(stamped, hard_threshold=hard_threshold, require_routing=True)
     return stamped
 
 
@@ -908,7 +908,7 @@ def _extract_refusal_pairs(
     by_pair: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
     for r in rows:
         meta = r.get('metadata') or {}
-        info = meta.get('riskjev_abstention') or meta.get('abstention_v6')
+        info = meta.get('shield_jev_abstention') or meta.get('abstention_v6')
         if not isinstance(info, dict):
             rejected['refusal_missing_metadata'] += 1
             continue
@@ -933,9 +933,9 @@ def _validate_slot_quotas(params: dict[str, Any]) -> dict[str, int]:
     steps = int(params.get('steps', 0))
     global_batch = int(params.get('global_batch', 0))
     if steps < 1:
-        raise ValueError('mixture/riskjev_slotted requires steps >= 1')
+        raise ValueError('mixture/shield_jev_slotted requires steps >= 1')
     if global_batch < 2 or global_batch % 2 != 0:
-        raise ValueError('mixture/riskjev_slotted requires even global_batch >= 2')
+        raise ValueError('mixture/shield_jev_slotted requires even global_batch >= 2')
 
     slots = params.get('slots') or {}
     gen_per_step = int(params.get('general_per_step', 0))
@@ -1014,13 +1014,13 @@ def _describe(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
 
 def _validate(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     if not params.get('output_dir'):
-        raise ValueError('mixture/riskjev_slotted requires output_dir')
+        raise ValueError('mixture/shield_jev_slotted requires output_dir')
     quotas = _validate_slot_quotas(params)
     length_mode = str(params.get('length_mode', 'tokenizer'))
     if length_mode not in ('tokenizer', 'approx'):
         raise ValueError(f'Unsupported length_mode {length_mode!r}; expected "tokenizer" or "approx"')
     if length_mode == 'tokenizer' and not params.get('tokenizer'):
-        raise ValueError('mixture/riskjev_slotted requires tokenizer path when length_mode="tokenizer"')
+        raise ValueError('mixture/shield_jev_slotted requires tokenizer path when length_mode="tokenizer"')
     _parse_mixer_cooldown(params)
     _parse_order_strategy(params)
 
@@ -1081,7 +1081,7 @@ def _parse_order_strategy(params: dict[str, Any]) -> dict[str, Any]:
     strategy = str(params.get('order_strategy') or 'random').strip().lower()
     if strategy not in _ORDER_STRATEGIES:
         raise ValueError(
-            f'mixture/riskjev_slotted order_strategy must be one of {_ORDER_STRATEGIES}, got {strategy!r}'
+            f'mixture/shield_jev_slotted order_strategy must be one of {_ORDER_STRATEGIES}, got {strategy!r}'
         )
     cooldown_frac = float(params.get('order_cooldown_fraction', 0.2))
     if not (0.0 < cooldown_frac < 1.0):
@@ -1188,7 +1188,7 @@ def _parse_mixer_cooldown(params: dict[str, Any]) -> tuple[float, float] | None:
     if not raw:
         return None
     if not isinstance(raw, dict):
-        raise ValueError('mixture/riskjev_slotted cooldown must be a JSON object')
+        raise ValueError('mixture/shield_jev_slotted cooldown must be a JSON object')
     if raw.get('enabled', True) is False:
         return None
     start_frac = float(raw.get('start_fraction', 0.75))
@@ -1386,8 +1386,8 @@ def _write_indexed_rows(
             if (c0 == 'refusal') != (c1 == 'refusal'):
                 raise AssertionError(f'Step {st_idx} pair slot {offset}: refusal pair split')
             if c0 == 'refusal':
-                i0 = (r0['metadata'].get('riskjev_abstention') or r0['metadata'].get('abstention_v6'))
-                i1 = (r1['metadata'].get('riskjev_abstention') or r1['metadata'].get('abstention_v6'))
+                i0 = (r0['metadata'].get('shield_jev_abstention') or r0['metadata'].get('abstention_v6'))
+                i1 = (r1['metadata'].get('shield_jev_abstention') or r1['metadata'].get('abstention_v6'))
                 if i0['pair_id'] != i1['pair_id'] or {i0['role'], i1['role']} != {'present', 'missing'}:
                     raise AssertionError(f'Step {st_idx} pair slot {offset}: mismatched refusal pair')
 
@@ -1395,7 +1395,7 @@ def _write_indexed_rows(
         raise AssertionError(f'Max token length {max(lengths)} exceeds max_length={max_length}')
 
     summary = {
-        'plugin': 'mixture/riskjev_slotted',
+        'plugin': 'mixture/shield_jev_slotted',
         'manifest_path': str(manifest_path),
         'steps': steps,
         'global_batch': global_batch,
@@ -1830,14 +1830,14 @@ def _run(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
             dedup_inc: list[tuple[dict[str, Any], dict[str, Any]]] = []
             dedup_base: list[tuple[dict[str, Any], dict[str, Any]]] = []
             for pair in inc_pairs:
-                pinfo = (pair[0].get('metadata') or {}).get('riskjev_abstention') or (pair[0].get('metadata') or {}).get('abstention_v6')
+                pinfo = (pair[0].get('metadata') or {}).get('shield_jev_abstention') or (pair[0].get('metadata') or {}).get('abstention_v6')
                 pid = str(pinfo['pair_id']) if isinstance(pinfo, dict) else str(pair[0]['id'])
                 if pid in seen_pids:
                     continue
                 seen_pids.add(pid)
                 dedup_inc.append(pair)
             for pair in base_pairs:
-                pinfo = (pair[0].get('metadata') or {}).get('riskjev_abstention') or (pair[0].get('metadata') or {}).get('abstention_v6')
+                pinfo = (pair[0].get('metadata') or {}).get('shield_jev_abstention') or (pair[0].get('metadata') or {}).get('abstention_v6')
                 pid = str(pinfo['pair_id']) if isinstance(pinfo, dict) else str(pair[0]['id'])
                 if pid in seen_pids:
                     continue
@@ -1982,10 +1982,10 @@ def _run(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
 register_plugin(
     PluginSpec(
         stage='mixture',
-        name='riskjev_slotted',
+        name='shield_jev_slotted',
         description=(
-            'Step-exact 4-slot RiskJEV mixer (Type-G1/G2 general, GRC main+backfill, clean multi-choice, '
-            'even-slot refusal pairs) outputting riskjev-indexed-rows-v1.'
+            'Step-exact 4-slot Shield-Jev 1.0 mixer (Type-G1/G2 general, GRC main+backfill, clean multi-choice, '
+            'even-slot refusal pairs) outputting shield_jev-indexed-rows-v1.'
         ),
         describe=_describe,
         validate=_validate,

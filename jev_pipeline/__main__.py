@@ -14,7 +14,7 @@ from .runner import execute_pipeline
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog='python -m jev_pipeline',
-        description='Risk-JEV pluggable end-to-end data, mixture, augmentation, training, and evaluation pipeline',
+        description='Shield-Jev 1.0 pluggable end-to-end data, mixture, augmentation, training, and evaluation pipeline',
     )
     sub = parser.add_subparsers(dest='command', required=True)
 

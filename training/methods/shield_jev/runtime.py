@@ -14,7 +14,7 @@ def _install_plain_weight_dispatch() -> None:
     from peft.tuners.tuners_utils import BaseTunerLayer
 
     dispatch = lora_model.dispatch_torchao
-    if getattr(dispatch, "riskjev_plain_weight_dispatch", False):
+    if getattr(dispatch, "shield_jev_plain_weight_dispatch", False):
         return
 
     def dispatch_plain_weight(target, adapter_name, *args, **kwargs):
@@ -23,7 +23,7 @@ def _install_plain_weight_dispatch() -> None:
             return None
         return dispatch(target, adapter_name, *args, **kwargs)
 
-    dispatch_plain_weight.riskjev_plain_weight_dispatch = True
+    dispatch_plain_weight.shield_jev_plain_weight_dispatch = True
     lora_model.dispatch_torchao = dispatch_plain_weight
 
 
@@ -62,7 +62,7 @@ def install_kernels(*, inference_only: bool = False) -> int:
 
     name = torch.cuda.get_device_name()
     if name not in ("PPU-ZW810", "PPU-ZW810E"):
-        use_fast = inference_only or (os.environ.get("RISKJEV_TRAIN_DETERMINISTIC", "0") != "1")
+        use_fast = inference_only or (os.environ.get("SHIELD_JEV_TRAIN_DETERMINISTIC", "0") != "1")
         torch.use_deterministic_algorithms(not use_fast)
         torch.backends.cudnn.deterministic = not use_fast
         torch.backends.cudnn.benchmark = use_fast
@@ -75,7 +75,7 @@ def install_kernels(*, inference_only: bool = False) -> int:
         except ImportError:
             return 0
 
-        policy = "riskjev-nvidia-fla-once-autotune-v1" if use_fast else "riskjev-nvidia-fla-deterministic-v1"
+        policy = "shield_jev-nvidia-fla-once-autotune-v1" if use_fast else "shield_jev-nvidia-fla-deterministic-v1"
         seen: set[int] = set()
         for module_name, module in list(sys.modules.items()):
             if module is None or not module_name.startswith("fla."):
@@ -84,24 +84,24 @@ def install_kernels(*, inference_only: bool = False) -> int:
                 while isinstance(value, (Autotuner, Heuristics)):
                     if isinstance(value, Autotuner) and id(value) not in seen:
                         seen.add(id(value))
-                        if getattr(value, "riskjev_kernel_policy", None) != policy:
+                        if getattr(value, "shield_jev_kernel_policy", None) != policy:
                             if use_fast:
                                 _strip_dynamic_autotune_keys(value)
                             else:
                                 value.early_config_prune = _select_deterministic_config(value.early_config_prune)
                             value.cache.clear()
-                            value.riskjev_kernel_policy = policy
+                            value.shield_jev_kernel_policy = policy
                     value = value.fn
         return len(seen)
 
     if version("fla-core") != "0.4.0" or version("transformers") != "5.17.0":
-        raise RuntimeError("RiskJEV PPU requires fla-core 0.4.0 and Transformers 5.17.0")
+        raise RuntimeError("Shield-Jev 1.0 PPU requires fla-core 0.4.0 and Transformers 5.17.0")
     from triton.runtime.autotuner import Autotuner, Heuristics
 
     _install_ppu_fla_ops()
     _install_plain_weight_dispatch()
 
-    ppu_det = (not inference_only) and (os.environ.get("RISKJEV_PPU_DETERMINISTIC", "0") == "1")
+    ppu_det = (not inference_only) and (os.environ.get("SHIELD_JEV_PPU_DETERMINISTIC", "0") == "1")
     torch.use_deterministic_algorithms(ppu_det)
     torch.backends.cudnn.deterministic = ppu_det
     torch.backends.cudnn.benchmark = False
@@ -118,7 +118,7 @@ def install_kernels(*, inference_only: bool = False) -> int:
         if not backward_kernel.configs:
             raise RuntimeError("PPU DeltaNet backward requires an eight-warp configuration")
 
-    policy = "riskjev-ppu-fla-eight-warp-infer-v1" if inference_only else "riskjev-ppu-fla-eight-warp-bwd-stable-v1"
+    policy = "shield_jev-ppu-fla-eight-warp-infer-v1" if inference_only else "shield_jev-ppu-fla-eight-warp-bwd-stable-v1"
     seen = set()
     for module_name, module in list(sys.modules.items()):
         if module is None or not (
@@ -129,7 +129,7 @@ def install_kernels(*, inference_only: bool = False) -> int:
             while isinstance(value, (Autotuner, Heuristics)):
                 if isinstance(value, Autotuner) and id(value) not in seen:
                     seen.add(id(value))
-                    if getattr(value, "riskjev_kernel_policy", None) != policy:
+                    if getattr(value, "shield_jev_kernel_policy", None) != policy:
                         configs = [cfg for cfg in value.configs if cfg.num_warps <= 8]
                         if not configs:
                             raise RuntimeError("PPU kernel has no configuration with at most eight warps")
@@ -139,7 +139,7 @@ def install_kernels(*, inference_only: bool = False) -> int:
                         else:
                             value.early_config_prune = _select_deterministic_config(value.early_config_prune)
                         value.cache.clear()
-                        value.riskjev_kernel_policy = policy
+                        value.shield_jev_kernel_policy = policy
                 value = value.fn
     if not seen:
         raise RuntimeError("No PPU FLA autotuners were found")

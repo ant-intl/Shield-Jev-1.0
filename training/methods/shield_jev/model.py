@@ -1,4 +1,4 @@
-"""Shield-Jev / RiskJEV single-pass backbone with frozen slot readout and CMDA extensions.
+"""Shield-Jev / Shield-Jev 1.0 single-pass backbone with frozen slot readout and CMDA extensions.
 
 Architecture (Section 4.1 of the Shield-Jev Technical Report):
   - Frozen Qwen3.5 hybrid backbone (elephant-1 9B or mammoth-1 27B) with Gated
@@ -113,7 +113,7 @@ def _clone_hybrid_cache(cache, batch_size: int, device, *, share_attention: bool
     return None
 
 
-class RiskJEVModel(nn.Module):
+class ShieldJevModel(nn.Module):
     LORA_TARGETS = (
         "q_proj",
         "k_proj",
@@ -151,7 +151,7 @@ class RiskJEVModel(nn.Module):
             install_kernels(inference_only=inference_only)
             if (
                 not inference_only
-                and os.environ.get("RISKJEV_TRAIN_BLOCK_ATTN", "1") != "0"
+                and os.environ.get("SHIELD_JEV_TRAIN_BLOCK_ATTN", "1") != "0"
                 and torch.cuda.get_device_name() not in ("PPU-ZW810", "PPU-ZW810E")
             ):
                 from training.runtime.inference_attention import install_training_block_attention
@@ -187,7 +187,7 @@ class RiskJEVModel(nn.Module):
                 raise ValueError(f"Slot {label!r} is not a single token")
             slot_ids.append(ids[0])
 
-        with model_load_lock("riskjev-from-pretrained"):
+        with model_load_lock("shield_jev-from-pretrained"):
             pretrained = Qwen3_5ForConditionalGeneration.from_pretrained(
                 model_id,
                 revision=revision,
@@ -219,7 +219,7 @@ class RiskJEVModel(nn.Module):
             self.backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
             self.backbone.enable_input_require_grads()
 
-        self.method = "riskjev"
+        self.method = "shield_jev"
         self.objective = "ce_brier_multihot_fixed_reference_abstention"
         self.abstention_config: dict = {}
         self.distillation_config: dict = {"general_kl_weight": 0.0, "temperature": 1.0}
@@ -291,7 +291,7 @@ class RiskJEVModel(nn.Module):
         if getattr(self, "_checkpoint_backbone_id", None) != id(self.backbone):
             modules = tuple(m for m in self.backbone.modules() if hasattr(m, "gradient_checkpointing"))
             if not modules or any(not callable(getattr(m, "_gradient_checkpointing_func", None)) for m in modules):
-                raise RuntimeError("RiskJEV checkpoint functions must be initialized before training")
+                raise RuntimeError("Shield-Jev 1.0 checkpoint functions must be initialized before training")
             self._activation_checkpoint_modules = modules
             self._checkpoint_backbone_id = id(self.backbone)
         for module in self._activation_checkpoint_modules:
@@ -465,7 +465,7 @@ class RiskJEVModel(nn.Module):
         self.tokenizer.save_pretrained(out_dir)
         torch.save(self.slot_weight.cpu(), out_dir / "slot_weight.pt")
         config = {
-            "method": "riskjev",
+            "method": "shield_jev",
             "model_id": self.model_id,
             "revision": self.revision,
             "max_length": self.max_length,
@@ -492,8 +492,8 @@ class RiskJEVModel(nn.Module):
 
         out_dir = Path(output)
         config = json.loads((out_dir / "model.json").read_text())
-        if config.get("method") != "riskjev":
-            raise ValueError(f"Expected a riskjev checkpoint, got {config.get('method')!r}")
+        if config.get("method") != "shield_jev":
+            raise ValueError(f"Expected a shield_jev checkpoint, got {config.get('method')!r}")
         if config.get("readout") != "slot_lm" or config.get("attention") != "block_bidirectional":
             raise ValueError("Checkpoint does not use the Shield-Jev single-pass slot_lm architecture")
 

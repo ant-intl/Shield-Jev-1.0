@@ -1,10 +1,10 @@
-"""Declarative CMDA training-time trick slot registry backed by RiskJEV's TRICK_REGISTRY."""
+"""Declarative CMDA training-time trick slot registry backed by Shield-Jev 1.0's TRICK_REGISTRY."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any, Callable
 
-from ...adapters.repo_bridge import delegated_riskjev_trick_registry
+from ...adapters.repo_bridge import delegated_shield_jev_trick_registry
 
 
 @dataclass(frozen=True)
@@ -14,7 +14,7 @@ class TrickSlot:
     description: str
     defaults: dict[str, Any]
     repo_reference: str
-    riskjev_translator: Callable[[dict[str, Any]], dict[str, Any]] | None = None
+    shield_jev_translator: Callable[[dict[str, Any]], dict[str, Any]] | None = None
 
 
 def _translate_param_group_lrs(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -23,7 +23,7 @@ def _translate_param_group_lrs(cfg: dict[str, Any]) -> dict[str, Any]:
 
 def _build_trick_slots() -> dict[str, TrickSlot]:
     slots: dict[str, TrickSlot] = {}
-    registry = delegated_riskjev_trick_registry()
+    registry = delegated_shield_jev_trick_registry()
     for trick_cls in registry.all():
         slots[trick_cls.name] = TrickSlot(
             name=trick_cls.name,
@@ -31,15 +31,15 @@ def _build_trick_slots() -> dict[str, TrickSlot]:
             description=trick_cls.description,
             defaults=dict(trick_cls.defaults),
             repo_reference=trick_cls.repo_reference,
-            riskjev_translator=trick_cls.from_pipeline_config,
+            shield_jev_translator=trick_cls.from_pipeline_config,
         )
     slots["param_group_lrs"] = TrickSlot(
         name="param_group_lrs",
         category="optimization",
         description="Backbone LoRA peak learning rate (readout scalar LR is configured in mc_stats_readout).",
         defaults={"enabled": True, "lr": 3.8e-6},
-        repo_reference="training/methods/riskjev/method.py",
-        riskjev_translator=_translate_param_group_lrs,
+        repo_reference="training/methods/shield_jev/method.py",
+        shield_jev_translator=_translate_param_group_lrs,
     )
     return slots
 
@@ -61,15 +61,15 @@ def resolve_tricks(configured: dict[str, Any] | None) -> dict[str, dict[str, Any
     return resolved
 
 
-def translate_tricks_for_riskjev(
+def translate_tricks_for_shield_jev(
     configured: dict[str, Any] | None,
     resolved: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
-    """Translate resolved pipeline tricks into flat fields for training.trainers.riskjev.train."""
+    """Translate resolved pipeline tricks into flat fields for training.trainers.shield_jev.train."""
     configured = configured or {}
     flat: dict[str, Any] = {}
     for name, slot in TRICK_SLOTS.items():
-        if slot.riskjev_translator is None:
+        if slot.shield_jev_translator is None:
             continue
-        flat.update(slot.riskjev_translator(resolved[name]))
+        flat.update(slot.shield_jev_translator(resolved[name]))
     return flat

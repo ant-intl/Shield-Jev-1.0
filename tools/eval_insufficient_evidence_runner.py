@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified worker & aggregator for REFUSAL_INSUFF_1200 across all 9B/27B baselines and RiskJEV checkpoints."""
+"""Unified worker & aggregator for REFUSAL_INSUFF_1200 across all 9B/27B baselines and Shield-Jev 1.0 checkpoints."""
 import json
 import os
 import sys
@@ -19,15 +19,15 @@ torch.cuda.get_device_name = lambda d=None: _orig_get_device_name(
 from evaluators.unified_data import normalize
 from evaluators.unified_models import load_model
 
-EVAL_PATH = Path(os.environ.get("INSUFF_EVAL_PATH", "../benchmark/benchmark/risk_jev/abstention/insufficient_evidence_1200pairs/eval.jsonl"))
+EVAL_PATH = Path(os.environ.get("INSUFF_EVAL_PATH", "../benchmark/benchmark/shield_jev/abstention/insufficient_evidence_1200pairs/eval.jsonl"))
 OUT_ROOT = Path(os.environ.get("INSUFF_OUT_ROOT", "./outputs/insufficient_evidence_1200"))
 SOURCES = os.environ.get("INSUFF_SOURCES_DIR", "./runtime/shared_sources")
 
 
 def build_spec(model_name: str, model_dir: str, base_dir: str = ""):
-    if model_name == "Risk-Jev-9B":
+    if model_name == "Shield-Jev-1.0-9B":
         return {
-            "id": "Risk-Jev-9B", "kind": "checkpoint",
+            "id": "Shield-Jev-1.0-9B", "kind": "checkpoint",
             "path": "./checkpoints/model_checkpoint",
             "base": model_dir,
             "temperature": 1.0, "multi_choice_temperature": 1.0, "multi_choice_mode": "native",
@@ -41,17 +41,17 @@ def build_spec(model_name: str, model_dir: str, base_dir: str = ""):
             "temperature": 1.0, "multi_choice_temperature": 1.0, "multi_choice_mode": "native",
             "max_input_tokens": 262144, "batch_size": 1,
         }
-    if model_name == "Risk-Jev-27B":
+    if model_name == "Shield-Jev-1.0-27B":
         return {
-            "id": "Risk-Jev-27B", "kind": "checkpoint",
+            "id": "Shield-Jev-1.0-27B", "kind": "checkpoint",
             "path": "./checkpoints/model_checkpoint",
             "base": model_dir,
             "temperature": 1.0, "multi_choice_temperature": 1.0, "multi_choice_mode": "native",
             "max_input_tokens": 262144, "batch_size": 1,
         }
-    if model_name == "Risk-Jev-27B-Champ1":
+    if model_name == "Shield-Jev-1.0-27B-Champ1":
         return {
-            "id": "Risk-Jev-27B-Champ1", "kind": "checkpoint",
+            "id": "Shield-Jev-1.0-27B-Champ1", "kind": "checkpoint",
             "path": "./checkpoints/model_checkpoint",
             "base": model_dir,
             "temperature": 1.0, "multi_choice_temperature": 1.0, "multi_choice_mode": "native",

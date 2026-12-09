@@ -7,7 +7,7 @@ from typing import Any
 
 from ...io_utils import write_json_atomic
 from ...registry import PluginSpec, register_plugin
-from .tricks import TRICK_SLOTS, resolve_tricks, translate_tricks_for_riskjev
+from .tricks import TRICK_SLOTS, resolve_tricks, translate_tricks_for_shield_jev
 
 
 def _describe(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
@@ -27,23 +27,23 @@ def _validate(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
         raise ValueError('training/plan_and_launch requires output_dir')
     resolved = resolve_tricks(params.get('tricks'))
     trainer_module = str(params.get('trainer_module', 'training.trainers.mixture.train'))
-    if trainer_module == 'training.trainers.riskjev.train':
-        translate_tricks_for_riskjev(params.get('tricks'), resolved)
+    if trainer_module == 'training.trainers.shield_jev.train':
+        translate_tricks_for_shield_jev(params.get('tricks'), resolved)
     enabled = [k for k, v in resolved.items() if v.get('enabled')]
     return {'valid': True, 'enabled_tricks': enabled}
 
 
-def _build_riskjev_flat_recipe(
+def _build_shield_jev_flat_recipe(
     params: dict[str, Any],
     resolved: dict[str, dict[str, Any]],
     *,
     schedule_manifest: str | None,
     out_dir: Path,
 ) -> dict[str, Any]:
-    """Emit a flat JSON recipe directly consumable by `training.trainers.riskjev.train --config`."""
+    """Emit a flat JSON recipe directly consumable by `training.trainers.shield_jev.train --config`."""
     budget = params.get('budget') or {}
     recipe: dict[str, Any] = {
-        'method': 'riskjev',
+        'method': 'shield_jev',
         'execution': 'ddp',
         'model': params['base_model'],
         'revision': str(params.get('revision', 'main')),
@@ -82,9 +82,9 @@ def _build_riskjev_flat_recipe(
     if params.get('valid_data'):
         recipe['valid_data'] = list(params['valid_data'])
 
-    recipe.update(translate_tricks_for_riskjev(params.get('tricks'), resolved))
+    recipe.update(translate_tricks_for_shield_jev(params.get('tricks'), resolved))
 
-    extra = params.get('riskjev_overrides') or {}
+    extra = params.get('shield_jev_overrides') or {}
     if isinstance(extra, dict):
         recipe.update(extra)
     return recipe
@@ -116,22 +116,22 @@ def _run(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(f"training_backend must be 'gloo' or 'nccl', got {training_backend!r}")
     gloo_ifname = str(params.get('gloo_socket_ifname', 'lo')).strip()
     dist_env = {
-        'RISKJEV_TRAINING_BACKEND': training_backend,
+        'SHIELD_JEV_TRAINING_BACKEND': training_backend,
         'GLOO_SOCKET_IFNAME': gloo_ifname,
     }
     env_prefix = ' '.join(f'{k}={v}' for k, v in dist_env.items() if v)
     launcher_bin = f'{env_prefix} python -m torch.distributed.run' if env_prefix else 'python -m torch.distributed.run'
 
-    riskjev_recipe_path: str | None = None
-    if trainer_module == 'training.trainers.riskjev.train':
-        flat_recipe = _build_riskjev_flat_recipe(
+    shield_jev_recipe_path: str | None = None
+    if trainer_module == 'training.trainers.shield_jev.train':
+        flat_recipe = _build_shield_jev_flat_recipe(
             params,
             resolved,
             schedule_manifest=schedule_manifest,
             out_dir=out_dir,
         )
-        recipe_file = write_json_atomic(out_dir / 'riskjev_recipe.json', flat_recipe)
-        riskjev_recipe_path = str(recipe_file)
+        recipe_file = write_json_atomic(out_dir / 'shield_jev_recipe.json', flat_recipe)
+        shield_jev_recipe_path = str(recipe_file)
         launch_command = (
             f'{launcher_bin} --standalone --nproc-per-node={nproc} '
             f'-m {trainer_module} --config {recipe_file}'
@@ -149,7 +149,7 @@ def _run(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
         'trainer_module': trainer_module,
         'base_model': params['base_model'],
         'schedule_manifest': schedule_manifest,
-        'riskjev_recipe_path': riskjev_recipe_path,
+        'shield_jev_recipe_path': shield_jev_recipe_path,
         'budget': params.get('budget') or {'steps': 1024, 'global_batch': 64, 'max_length': 8192},
         'distributed_env': dist_env,
         'tricks': resolved,
@@ -160,7 +160,7 @@ def _run(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     return {
         'plugin': 'training/plan_and_launch',
         'plan_path': str(plan_path),
-        'riskjev_recipe_path': riskjev_recipe_path,
+        'shield_jev_recipe_path': shield_jev_recipe_path,
         'enabled_tricks': plan['enabled_tricks'],
         'schedule_manifest': schedule_manifest,
         'launch_command': plan['launch_command'],

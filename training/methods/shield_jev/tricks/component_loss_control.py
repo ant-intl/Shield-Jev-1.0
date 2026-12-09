@@ -1,4 +1,4 @@
-"""Per-component supervised loss scaling and C1-smooth outlier tail damping for RiskJEV.
+"""Per-component supervised loss scaling and C1-smooth outlier tail damping for Shield-Jev 1.0.
 
 Runs at `order=85` (after `selective_kl_replay` at 35 and `paired_refusal_contrast` at 60)
 so per-component scaling applies cleanly to the complete per-row supervised loss (including
@@ -21,7 +21,7 @@ import json
 import math
 from typing import Any
 
-from .base import BatchContext, RiskJEVTrick, register_trick
+from .base import BatchContext, ShieldJevTrick, register_trick
 
 VALID_COMPONENTS = frozenset({"grc", "bridge_grc", "multi", "refusal", "general"})
 
@@ -59,7 +59,7 @@ def _row_component(row: dict[str, Any]) -> str:
     if comp is None:
         if row.get("kind") == "multi-choice":
             return "multi"
-        if "riskjev_abstention" in meta or "abstention_v6" in meta:
+        if "shield_jev_abstention" in meta or "abstention_v6" in meta:
             return "refusal"
         return str(meta.get("training_family") or "grc")
     return str(comp)
@@ -71,13 +71,13 @@ def _is_ordinary_grc(row: dict[str, Any], comp: str) -> bool:
     if row.get("kind") == "multi-choice":
         return False
     meta = row.get("metadata") or {}
-    if "riskjev_abstention" in meta or "abstention_v6" in meta:
+    if "shield_jev_abstention" in meta or "abstention_v6" in meta:
         return False
     return True
 
 
 @register_trick
-class ComponentLossControlTrick(RiskJEVTrick):
+class ComponentLossControlTrick(ShieldJevTrick):
     name = "component_loss_control"
     category = "loss"
     order = 85
@@ -87,7 +87,7 @@ class ComponentLossControlTrick(RiskJEVTrick):
         "component_loss_weights": {},
         "grc_loss_soft_cap": 0.0,
     }
-    repo_reference = "training/methods/riskjev/tricks/component_loss_control.py"
+    repo_reference = "training/methods/shield_jev/tricks/component_loss_control.py"
 
     def __init__(self, args) -> None:
         super().__init__(args)

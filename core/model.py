@@ -1,3 +1,3 @@
-from training.methods.riskjev import RiskJEVModel as DecisionModel
+from training.methods.shield_jev import ShieldJevModel as DecisionModel
 
 __all__ = ["DecisionModel"]

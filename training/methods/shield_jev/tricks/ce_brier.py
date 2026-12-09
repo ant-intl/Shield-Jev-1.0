@@ -5,7 +5,7 @@ import math
 from typing import Any
 
 from ..distillation import is_general_replay
-from .base import RiskJEVTrick, register_trick
+from .base import ShieldJevTrick, register_trick
 
 
 def _validate_target_distribution(z, y) -> None:
@@ -47,7 +47,7 @@ _BASE_LOSS_BY_KIND = {
 
 
 @register_trick
-class CEBrierTrick(RiskJEVTrick):
+class CEBrierTrick(ShieldJevTrick):
     name = "ce_brier"
     category = "loss"
     order = 90
@@ -56,7 +56,7 @@ class CEBrierTrick(RiskJEVTrick):
         "enabled": True,
         "brier_weight": 1.0,
     }
-    repo_reference = "training/methods/riskjev/tricks/ce_brier.py"
+    repo_reference = "training/methods/shield_jev/tricks/ce_brier.py"
 
     def __init__(self, args) -> None:
         super().__init__(args)

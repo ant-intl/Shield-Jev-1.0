@@ -22,8 +22,8 @@ def delegated_augmentation(config_path: str | Path, *, prepare: bool) -> dict[st
     return repo_aug.run(Path(config_path), prepare=prepare)
 
 
-def delegated_riskjev_trick_registry():
-    """Return the unified RiskJEV training trick registry."""
-    from training.methods.riskjev.tricks import TRICK_REGISTRY
+def delegated_shield_jev_trick_registry():
+    """Return the unified Shield-Jev 1.0 training trick registry."""
+    from training.methods.shield_jev.tricks import TRICK_REGISTRY
 
     return TRICK_REGISTRY

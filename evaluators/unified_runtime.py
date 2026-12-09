@@ -610,7 +610,7 @@ def worker(output, model_id, rank, device=None, part=None, parts=None, reference
             if not uncached_rows:
                 return
             ensure_model_loaded()
-            # Fast length-bucketed + shared-prefix-cached path for slot-LM checkpoints (riskjev/v3/v4).
+            # Fast length-bucketed + shared-prefix-cached path for slot-LM checkpoints (shield_jev/v3/v4).
             if (batch_size > 1 and not model.candidate_batching and not config["timing"]["enabled"]
                     and hasattr(model, "encode_row")):
                 batchable_rows = [row for row in uncached_rows if can_batch(row)]
@@ -788,7 +788,7 @@ def runtime_environment(config, spec, output):
     environment.update(runtime.get("env", {}))
     # 每个模型使用自己的依赖目录，正式工程始终排在最前面。
     environment["PYTHONPATH"] = os.pathsep.join([str(ROOT)] + runtime.get("pythonpath", []))
-    default_cache = Path(os.environ.get("RISK_JEV_CACHE_ROOT", "/var/cache/risk-jev")) / "evaluation" / spec["id"]
+    default_cache = Path(os.environ.get("SHIELD_JEV_CACHE_ROOT", "/var/cache/shield-jev")) / "evaluation" / spec["id"]
     temporary = Path(runtime["cache_dir"]) if "cache_dir" in runtime else default_cache
     for name in ("temporary", "triton", "inductor", "extensions", "cuda"):
         (temporary / name).mkdir(parents=True, exist_ok=True)
@@ -1146,7 +1146,7 @@ def launch_config(config, resume=False, foreground=False, devices=None, rank=Non
             raise ValueError('恢复设备数量需要匹配执行分片数量，并指定互不重复的 cuda:N 设备')
     output = Path(config["output_dir"])
     if resume:
-        if os.environ.get('RISK_JEV_EXPERIMENT_DIR') or not output.is_dir():
+        if os.environ.get('SHIELD_JEV_EXPERIMENT_DIR') or not output.is_dir():
             output = experiment_output(output)
             config = {**config, 'output_dir': str(output)}
         if not (output / "identity.json").is_file():

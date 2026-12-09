@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Sharded multi-GPU Decision Index (0.3 / 0.4 Public Suite) evaluator for RiskJEV / Elephant-1.
+Sharded multi-GPU Decision Index (0.3 / 0.4 Public Suite) evaluator for Shield-Jev 1.0 / Elephant-1.
 
 Guarantees 100% prompt, attention-mask, and slot_lm readout parity with Elephant-1's
 official OneJev qev @81ce62f + serve.patch runtime, while running natively on our
-RiskJEV LoRA checkpoints (or raw Elephant-1 via --base-only) with zero-OOM LazyBlockMask.
+Shield-Jev 1.0 LoRA checkpoints (or raw Elephant-1 via --base-only) with zero-OOM LazyBlockMask.
 """
 import argparse
 import bisect
@@ -23,9 +23,9 @@ from pathlib import Path
 os.environ.setdefault("JEV_EVAL_SDPA_QUERY_CHUNK", "4096")
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
-RISK_JEV_ROOT = Path(".")
-DI_KIT_ROOT = RISK_JEV_ROOT / "tools" / "decision_index_kit"
-for _p in (str(RISK_JEV_ROOT), str(DI_KIT_ROOT)):
+SHIELD_JEV_ROOT = Path(".")
+DI_KIT_ROOT = SHIELD_JEV_ROOT / "tools" / "decision_index_kit"
+for _p in (str(SHIELD_JEV_ROOT), str(DI_KIT_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -158,8 +158,8 @@ def gpu_worker(local_rank: int, args_dict: dict, all_rows: list):
     from torch.nn import functional as F
     from decision_index.engines import Unsupported, validate
     from decision_index.suite.io import dumps, read_jsonl
-    from training.methods.riskjev.model import RiskJEVModel
-    from training.methods.riskjev.method import attention_masks
+    from training.methods.shield_jev.model import ShieldJevModel
+    from training.methods.shield_jev.method import attention_masks
     from training.runtime.inference_attention import install_query_chunked_sdpa
 
     num_local = args_dict["gpus_per_node"]
@@ -196,7 +196,7 @@ def gpu_worker(local_rank: int, args_dict: dict, all_rows: list):
         return
 
     t_load = time.perf_counter()
-    model = RiskJEVModel.load(
+    model = ShieldJevModel.load(
         Path(args_dict["checkpoint"]),
         device=device,
         model_id=args_dict["local_base_model"],

@@ -223,9 +223,9 @@ def run(args, method=None):
     from training.runtime.output_logging import capture_console
     from importlib import import_module
 
-    from training.methods.riskjev import RiskJEVMethod
-    method = RiskJEVMethod(args) if method is None else method
-    if args.execution != "ddp": raise ValueError("RiskJEV uses method-native DDP execution")
+    from training.methods.shield_jev import ShieldJevMethod
+    method = ShieldJevMethod(args) if method is None else method
+    if args.execution != "ddp": raise ValueError("Shield-Jev 1.0 uses method-native DDP execution")
     execution=import_module("training.runtime.ddp_execution")
     
     from training.data.launch_data import load_launch_data
@@ -281,7 +281,7 @@ def run(args, method=None):
                 raise RuntimeError('Local model staging failed: ' + ' | '.join(failures))
         # Each existing rank checks a disjoint CPU shard; Gloo avoids GPU spinning.
         from transformers import AutoTokenizer
-        from training.methods.riskjev.prompt import filter_context
+        from training.methods.shield_jev.prompt import filter_context
         tokenizer=AutoTokenizer.from_pretrained(args.model,revision=args.revision,local_files_only=Path(str(args.model)).exists())
         if hasattr(method, 'prepare_validation'):
             method.prepare_validation(datasets, tokenizer)
@@ -297,10 +297,10 @@ def run(args, method=None):
         indexed_train = getattr(train, 'is_indexed', False)
         keep = None if indexed_train else list(range(len(train)))
         skipped = []
-        if method.NAME == 'riskjev_report' and not indexed_train:
+        if method.NAME == 'shield_jev_report' and not indexed_train:
             keep, train_overflow = distributed_filter(train, 'train')
             if train_overflow:
-                raise ValueError('Selected RiskJEV inputs exceed context; prepare an explicit data decision: '
+                raise ValueError('Selected Shield-Jev 1.0 inputs exceed context; prepare an explicit data decision: '
                                  + json.dumps(train_overflow[:10]))
         if rank==0: print(json.dumps({'event':'train_context_check_deferred','rows':len(train),'limit':args.max_length}),flush=True)
         cal_keep,cal_skipped=distributed_filter(calibration,'calibration')
@@ -354,7 +354,7 @@ def run(args, method=None):
             (out/"context-filter-summary.json").write_text(json.dumps({"train_kept":len(train),"skipped":len(skipped),"max_length":args.max_length},indent=2))
         dist.barrier()
         capture_console(out,filename=f'rank-{rank}.log')
-        training_backend = os.environ.get('RISKJEV_TRAINING_BACKEND', 'nccl')
+        training_backend = os.environ.get('SHIELD_JEV_TRAINING_BACKEND', 'nccl')
         if training_backend not in ('nccl', 'gloo'):
             raise ValueError(f'Unsupported distributed training backend: {training_backend}')
         if training_backend != dist.get_backend():
@@ -459,7 +459,7 @@ def run(args, method=None):
                             destination = root / f'step-{step+1:06d}'
                             # Disk-quota guard: skip multi-GB optimizer state if free space is below threshold
                             import shutil
-                            min_free_gb = float(os.environ.get('RISKJEV_MIN_FREE_GB', '30'))
+                            min_free_gb = float(os.environ.get('SHIELD_JEV_MIN_FREE_GB', '30'))
                             probe_dir = root if root.exists() else out
                             try:
                                 free_gb = shutil.disk_usage(probe_dir).free / (1024 ** 3)
@@ -540,7 +540,7 @@ def run(args, method=None):
         dist.destroy_process_group()
 
 def main(argv=None):
-    from training.trainers.riskjev.train import main as train_main
+    from training.trainers.shield_jev.train import main as train_main
     train_main(argv)
 
 if __name__=='__main__':

@@ -1,4 +1,4 @@
-"""Pluggable training trick protocol and central registry for RiskJEV."""
+"""Pluggable training trick protocol and central registry for Shield-Jev 1.0."""
 from __future__ import annotations
 
 import argparse
@@ -50,8 +50,8 @@ class BatchContext:
         return self.general_indices
 
 
-class RiskJEVTrick:
-    """Base class for self-contained, pluggable RiskJEV training tricks.
+class ShieldJevTrick:
+    """Base class for self-contained, pluggable Shield-Jev 1.0 training tricks.
 
     Subclasses own their CLI arguments, pipeline-to-flat-recipe translation,
     model extensions, loss contributions, optimizer parameter groups,
@@ -80,7 +80,7 @@ class RiskJEVTrick:
 
     @classmethod
     def from_pipeline_config(cls, config: dict[str, Any]) -> dict[str, Any]:
-        """Translate a declarative tricks.<name> config dict to flat riskjev fields."""
+        """Translate a declarative tricks.<name> config dict to flat shield_jev fields."""
         return {}
 
     @classmethod
@@ -161,22 +161,22 @@ class RiskJEVTrick:
 
 
 class TrickRegistry:
-    """Central registry for RiskJEV training tricks."""
+    """Central registry for Shield-Jev 1.0 training tricks."""
 
     def __init__(self) -> None:
-        self._tricks: dict[str, type[RiskJEVTrick]] = {}
+        self._tricks: dict[str, type[ShieldJevTrick]] = {}
 
-    def register(self, trick_cls: type[RiskJEVTrick]) -> type[RiskJEVTrick]:
+    def register(self, trick_cls: type[ShieldJevTrick]) -> type[ShieldJevTrick]:
         if not trick_cls.name:
             raise ValueError(f"Trick class {trick_cls.__name__} must define a non-empty name")
         if trick_cls.name in self._tricks:
-            raise ValueError(f"Duplicate RiskJEV trick registration: {trick_cls.name!r}")
+            raise ValueError(f"Duplicate Shield-Jev 1.0 trick registration: {trick_cls.name!r}")
         self._tricks[trick_cls.name] = trick_cls
         return trick_cls
 
-    def get(self, name: str) -> type[RiskJEVTrick]:
+    def get(self, name: str) -> type[ShieldJevTrick]:
         if name not in self._tricks:
-            raise KeyError(f"Unknown RiskJEV trick: {name!r}; registered: {sorted(self._tricks)}")
+            raise KeyError(f"Unknown Shield-Jev 1.0 trick: {name!r}; registered: {sorted(self._tricks)}")
         return self._tricks[name]
 
     def __contains__(self, name: str) -> bool:
@@ -185,12 +185,12 @@ class TrickRegistry:
     def names(self) -> list[str]:
         return sorted(self._tricks)
 
-    def all(self) -> list[type[RiskJEVTrick]]:
+    def all(self) -> list[type[ShieldJevTrick]]:
         return sorted(self._tricks.values(), key=lambda cls: (cls.order, cls.name))
 
-    def instantiate(self, args: argparse.Namespace) -> tuple[list[RiskJEVTrick], list[type[RiskJEVTrick]]]:
-        active: list[RiskJEVTrick] = []
-        inactive: list[type[RiskJEVTrick]] = []
+    def instantiate(self, args: argparse.Namespace) -> tuple[list[ShieldJevTrick], list[type[ShieldJevTrick]]]:
+        active: list[ShieldJevTrick] = []
+        inactive: list[type[ShieldJevTrick]] = []
         for cls in self.all():
             if cls.is_enabled(args):
                 active.append(cls(args))
@@ -207,14 +207,14 @@ class TrickRegistry:
         return names, tuple(prefixes)
 
     def expand_pipeline_tricks(self, configured: dict[str, Any] | None) -> dict[str, Any]:
-        """Validate a declarative `tricks` dict and expand it to flat riskjev fields."""
+        """Validate a declarative `tricks` dict and expand it to flat shield_jev fields."""
         configured = configured or {}
         if not isinstance(configured, dict):
             raise ValueError("tricks must be a JSON object")
         unknown = set(configured) - set(self._tricks)
         if unknown:
             raise ValueError(
-                f"Unknown RiskJEV trick(s): {sorted(unknown)}; valid: {self.names()}"
+                f"Unknown Shield-Jev 1.0 trick(s): {sorted(unknown)}; valid: {self.names()}"
             )
         flat: dict[str, Any] = {}
         for cls in self.all():
@@ -244,5 +244,5 @@ class TrickRegistry:
 TRICK_REGISTRY = TrickRegistry()
 
 
-def register_trick(trick_cls: type[RiskJEVTrick]) -> type[RiskJEVTrick]:
+def register_trick(trick_cls: type[ShieldJevTrick]) -> type[ShieldJevTrick]:
     return TRICK_REGISTRY.register(trick_cls)

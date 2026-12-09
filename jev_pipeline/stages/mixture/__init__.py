@@ -2,4 +2,4 @@
 
 
 from __future__ import annotations
-from . import riskjev_slotted_mixer  # noqa: F401
+from . import shield_jev_slotted_mixer  # noqa: F401

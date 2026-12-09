@@ -14,7 +14,7 @@
     <a href="#-multi-select--counterfactual-abstention"><b>Multi-Select &amp; Abstention</b></a> ·
     <a href="#-production-serving-efficiency"><b>Serving Efficiency</b></a> ·
     <a href="#-cmda-architecture--data-paradigm"><b>CMDA Framework</b></a> ·
-    <a href="https://code.alipay.com/international_risk_intelligence/benchmark/tree/master/benchmark/risk_jev"><b>Benchmark Suite</b></a>
+    <a href="https://code.alipay.com/international_risk_intelligence/benchmark/tree/master/benchmark/shield_jev"><b>Benchmark Suite</b></a>
   </p>
 </div>
 
@@ -166,7 +166,7 @@ Evaluated on **NVIDIA L20 (48 GB, BF16)** across single-item GRC inference (`BS=
 
 All five official evaluation suites (**`GRC-Decision-Index`**, **`Multi-Select 13,379`**, **`Absent-Option & Insufficient-Evidence 1,200-Pair Abstention`**, **`12-Benchmark General Suite`**, and **`Public Jev Decision Index v0.3`**, totaling **`1.05M+` evaluation items**) are hosted in the companion benchmark repository:
 
-- **Official Benchmark Suite**: [`international_risk_intelligence/benchmark` → `benchmark/risk_jev/`](https://code.alipay.com/international_risk_intelligence/benchmark/tree/master/benchmark/risk_jev)
+- **Official Benchmark Suite**: [`international_risk_intelligence/benchmark` → `benchmark/shield_jev/`](https://code.alipay.com/international_risk_intelligence/benchmark/tree/master/benchmark/shield_jev)
 
 <details>
 <summary><b>Click to expand: Training, Evaluation &amp; Test Commands</b></summary>
@@ -181,7 +181,7 @@ PYTHONPATH=.:tools/decision_index_kit pytest -q tests/ tools/decision_index_kit/
 
 # 2. Launch 16-GPU CMDA training (global batch 128 = 16 × 2 × 4, 4,000 steps)
 PYTHONPATH=. torchrun --standalone --nproc_per_node=16 \
-  -m training.trainers.riskjev.train --config configs/shield_jev_9b_arm23.json
+  -m training.trainers.shield_jev.train --config configs/shield_jev_9b_arm23.json
 
 # 3. Evaluate single checkpoint across all official suites (assuming ../benchmark sibling checkout)
 PYTHONPATH=. python3 -m evaluators.benchmark --config configs/eval_core.yaml

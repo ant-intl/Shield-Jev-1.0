@@ -13,24 +13,24 @@ class CheckpointModel:
     def __init__(self, spec, device):
         import torch
         from transformers import AutoConfig
-        from training.methods.riskjev.runtime import install_kernels
+        from training.methods.shield_jev.runtime import install_kernels
         torch.cuda.set_device(device)
         install_kernels(inference_only=True)
         checkpoint = Path(spec["path"])
         config = json.loads((checkpoint / "model.json").read_text())
-        method = config.get("method", "riskjev")
-        if method != "riskjev":
-            raise ValueError(f"Unsupported checkpoint method {method!r}; expected 'riskjev'")
+        method = config.get("method", "shield_jev")
+        if method != "shield_jev":
+            raise ValueError(f"Unsupported checkpoint method {method!r}; expected 'shield_jev'")
         from training.runtime.model_parallel import configure_inference_chunking
         model_config = AutoConfig.from_pretrained(spec.get('base', config['model_id']), local_files_only=True)
         self.optimization = configure_inference_chunking(model_config, settings=spec.get('optimization'), device=device)
         self.multi_choice_mode = spec.get("multi_choice_mode", "native")
         self.candidate_batching = False
         self.batch_tokens = spec.get("batch_tokens", 32768)
-        from training.methods.riskjev import RiskJEVModel
+        from training.methods.shield_jev import ShieldJevModel
         from training.runtime.environment import model_load_lock
         with model_load_lock(f'checkpoint-{method}'):
-            self.model = RiskJEVModel.load(checkpoint, device=device, model_id=spec.get("base"))
+            self.model = ShieldJevModel.load(checkpoint, device=device, model_id=spec.get("base"))
         if "candidate_token_budget" in spec:
             if method != "openjev":
                 raise ValueError("Candidate token budgeting requires the Open-Jev method")
@@ -43,7 +43,7 @@ class CheckpointModel:
             self.model.max_length = spec["max_input_tokens"]
         self.model.eval()
         self.weight_readback = None
-        if method in ("v3", "v4", "riskjev"):
+        if method in ("v3", "v4", "shield_jev"):
             tensors = 0
             if config["lora_rank"]:
                 from peft import get_peft_model_state_dict
@@ -92,7 +92,7 @@ class CheckpointModel:
             print(json.dumps({"event": "checkpoint_weights_verified", "method": method,
                               **self.weight_readback}), flush=True)
         self.state_prefix_cache = (
-            method == "riskjev" and os.environ.get("JEV_EVAL_STATE_PREFIX_CACHE", "1") != "0"
+            method == "shield_jev" and os.environ.get("JEV_EVAL_STATE_PREFIX_CACHE", "1") != "0"
         )
         self.min_prefix_cache_tokens = int(os.environ.get("JEV_EVAL_MIN_PREFIX_TOKENS", "1024"))
         temperature_path = checkpoint / "temperature.json"
@@ -143,7 +143,7 @@ class CheckpointModel:
         if hasattr(self.model, "encode_row"):
             tokens, prefix = self.model.encode_row(row["compiled"])
         else:
-            from training.methods.riskjev.prompt import encode_row
+            from training.methods.shield_jev.prompt import encode_row
             tokens, prefix = encode_row(self.model.tokenizer, row["compiled"])
         if len(tokens) > self.model.max_length:
             raise ValueError("Complete checkpoint input exceeds its context limit")
@@ -177,7 +177,7 @@ class CheckpointModel:
         )
         compiled_rows = [row["compiled"] for row in rows]
         with self.torch.inference_mode():
-            if self.method == "riskjev":
+            if self.method == "shield_jev":
                 logits = self.model(compiled_rows, preencoded=encoded, use_prefix_cache=shared_prefix)
             elif hasattr(self.model, "forward_prefix_cached"):
                 logits = self.model(compiled_rows, preencoded=encoded)

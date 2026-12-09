@@ -7,7 +7,7 @@ from pathlib import Path
 
 from training.data.abstention_v6 import LABEL
 
-from .model import RiskJEVModel
+from .model import ShieldJevModel
 from .prompt import encode_row
 from .tricks import BatchContext, TRICK_REGISTRY
 from .tricks.paired_refusal import abstention_info
@@ -24,8 +24,8 @@ def constant_rate(step: int) -> float:
     return 1.0
 
 
-class RiskJEVMethod:
-    NAME = "riskjev_report"
+class ShieldJevMethod:
+    NAME = "shield_jev_report"
 
     def __init__(self, args):
         self.args = args
@@ -83,7 +83,7 @@ class RiskJEVMethod:
             print(
                 json.dumps(
                     {
-                        "event": "riskjev_supervision",
+                        "event": "shield_jev_supervision",
                         **counts,
                         "active_tricks": [trick.name for trick in self.active_tricks],
                         "reference_model": self.reference_model,
@@ -100,7 +100,7 @@ class RiskJEVMethod:
     def build_model(self, device):
         checkpoint = self.args.resume_training or self.args.init_checkpoint
         if checkpoint:
-            model = RiskJEVModel.load(
+            model = ShieldJevModel.load(
                 checkpoint,
                 device=device,
                 model_id=self.args.model,
@@ -109,7 +109,7 @@ class RiskJEVMethod:
             if model.lora_rank != self.args.lora_rank or model.max_length != self.args.max_length:
                 raise ValueError("Initial checkpoint LoRA rank/context differs from configuration")
         else:
-            model = RiskJEVModel(
+            model = ShieldJevModel(
                 self.args.model,
                 self.args.revision,
                 device,
@@ -194,7 +194,7 @@ class RiskJEVMethod:
 
                 ctx.logits = self.scorer(rows)
                 if len(ctx.logits) != len(rows) or any(self.scorer.last_skipped):
-                    raise ValueError("RiskJEV must score every complete input")
+                    raise ValueError("Shield-Jev 1.0 must score every complete input")
 
                 sup_list = []
                 for value, eval_row, w_sup in zip(ctx.logits, ctx.eval_rows, ctx.row_sup_weights):

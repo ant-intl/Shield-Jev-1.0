@@ -83,7 +83,7 @@ def _matches_scope(row: dict[str, Any], scope: dict[str, Any] | None) -> bool:
     kind = str(row.get('kind') or '')
 
     if scope.get('skip_abstention_pairs', True):
-        if comp == 'refusal' or 'riskjev_abstention' in meta or 'abstention_v6' in meta:
+        if comp == 'refusal' or 'shield_jev_abstention' in meta or 'abstention_v6' in meta:
             return False
     inc_comp = scope.get('include_components')
     if inc_comp is not None and comp not in set(inc_comp):
@@ -107,7 +107,7 @@ def _matches_scope(row: dict[str, Any], scope: dict[str, Any] | None) -> bool:
 
 
 def _preserve_routing_invariants(orig: dict[str, Any], transformed: dict[str, Any]) -> dict[str, Any]:
-    """Ensure transforms never mutate RiskJEV routing or refusal-pair keys."""
+    """Ensure transforms never mutate Shield-Jev 1.0 routing or refusal-pair keys."""
     orig_meta = orig.get('metadata') or {}
     new_meta = dict(transformed.get('metadata') or {})
     for key in (
@@ -115,7 +115,7 @@ def _preserve_routing_invariants(orig: dict[str, Any], transformed: dict[str, An
         'joint_component',
         'general_hard_supervised',
         'routing',
-        'riskjev_abstention',
+        'shield_jev_abstention',
         'abstention_v6',
     ):
         if key in orig_meta:
@@ -152,7 +152,7 @@ def _init_len_worker(tok_path: str) -> None:
 
 
 def _measure_chunk(rows_chunk: list[dict[str, Any]]) -> list[int]:
-    from training.methods.riskjev.prompt import encode_row
+    from training.methods.shield_jev.prompt import encode_row
 
     out: list[int] = []
     for row in rows_chunk:
@@ -350,7 +350,7 @@ def _chain_run(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     guarded_pair_ids: set[str] = set()
     for row in cur_rows:
         meta = row.get('metadata') or {}
-        pair_info = meta.get('riskjev_abstention') or meta.get('abstention_v6')
+        pair_info = meta.get('shield_jev_abstention') or meta.get('abstention_v6')
         if isinstance(pair_info, dict) and pair_info.get('pair_id'):
             if has_cross_option_reference(row.get('options') or []):
                 guarded_pair_ids.add(str(pair_info['pair_id']))
@@ -400,7 +400,7 @@ def _chain_run(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
                 if not _matches_scope(row, eff_global) or not _matches_scope(row, t_scope):
                     continue
                 meta = row.get('metadata') or {}
-                pair_info = meta.get('riskjev_abstention') or meta.get('abstention_v6')
+                pair_info = meta.get('shield_jev_abstention') or meta.get('abstention_v6')
                 pair_id = str(pair_info['pair_id']) if (isinstance(pair_info, dict) and pair_info.get('pair_id')) else None
                 if t_name == 'option-permute' and guard_cross_ref:
                     if (pair_id is not None and pair_id in guarded_pair_ids) or has_cross_option_reference(
@@ -467,11 +467,11 @@ def _chain_run(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
         write_json_atomic(out_dir / 'manifest.json', manifest)
         return manifest
 
-    # Indexed RiskJEV output (riskjev-indexed-rows-v1) with exact tokenizer lengths + max_length guard.
+    # Indexed Shield-Jev 1.0 output (shield_jev-indexed-rows-v1) with exact tokenizer lengths + max_length guard.
     import numpy as np
 
     if base_manifest is None or base_dir is None:
-        raise ValueError('indexed_output=true requires input_manifest pointing to riskjev-indexed-rows-v1')
+        raise ValueError('indexed_output=true requires input_manifest pointing to shield_jev-indexed-rows-v1')
 
     max_length = int(params.get('max_length', 16384))
     length_margin = int(params.get('length_margin', 64))
@@ -496,7 +496,7 @@ def _chain_run(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
             cur_rows[idx] = rows[idx]
             reverted_overlong += 1
             meta = rows[idx].get('metadata') or {}
-            pinfo = meta.get('riskjev_abstention') or meta.get('abstention_v6')
+            pinfo = meta.get('shield_jev_abstention') or meta.get('abstention_v6')
             if isinstance(pinfo, dict) and pinfo.get('pair_id'):
                 reverted_pair_ids.add(str(pinfo['pair_id']))
         else:
@@ -506,7 +506,7 @@ def _chain_run(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
         base_lengths = np.fromfile(base_lengths_path, dtype=np.int32).tolist()
         for idx in mod_indices:
             meta = rows[idx].get('metadata') or {}
-            pinfo = meta.get('riskjev_abstention') or meta.get('abstention_v6')
+            pinfo = meta.get('shield_jev_abstention') or meta.get('abstention_v6')
             if isinstance(pinfo, dict) and str(pinfo.get('pair_id', '')) in reverted_pair_ids:
                 cur_rows[idx] = rows[idx]
                 lengths[idx] = int(base_lengths[idx])

@@ -4,11 +4,11 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from .base import BatchContext, RiskJEVTrick, register_trick
+from .base import BatchContext, ShieldJevTrick, register_trick
 
 
 @register_trick
-class GeneralHardSpecialistTrick(RiskJEVTrick):
+class GeneralHardSpecialistTrick(ShieldJevTrick):
     name = "general_hard_specialist"
     category = "regularization"
     order = 40
@@ -24,7 +24,7 @@ class GeneralHardSpecialistTrick(RiskJEVTrick):
         "general_hard_brier_weight": 0.25,
         "categorical_label_smoothing": 0.0,
     }
-    repo_reference = "training/methods/riskjev/tricks/general_specialist.py"
+    repo_reference = "training/methods/shield_jev/tricks/general_specialist.py"
 
     def __init__(self, args) -> None:
         super().__init__(args)

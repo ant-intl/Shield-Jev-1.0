@@ -1,5 +1,5 @@
 {
-  "model": "/home/admin/risk-jev-models/elephant-1",
+  "model": "/home/admin/shield-jev-models/elephant-1",
   "revision": "main",
   "train_data": [
     "./data/train/arm13_512k_champion/manifest.json"

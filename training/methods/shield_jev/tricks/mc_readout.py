@@ -15,7 +15,7 @@ import math
 from pathlib import Path
 from typing import Any
 
-from .base import RiskJEVTrick, register_trick
+from .base import ShieldJevTrick, register_trick
 
 
 class MCReadoutStrategy:
@@ -148,7 +148,7 @@ def install_mc_readout(
 
 
 @register_trick
-class MCReadoutTrick(RiskJEVTrick):
+class MCReadoutTrick(ShieldJevTrick):
     name = "mc_stats_readout"
     category = "readout"
     order = 30
@@ -168,7 +168,7 @@ class MCReadoutTrick(RiskJEVTrick):
         "mc_margin": 0.38,
         "mc_neg_margin_scale": 1.44,
     }
-    repo_reference = "training/methods/riskjev/tricks/mc_readout.py"
+    repo_reference = "training/methods/shield_jev/tricks/mc_readout.py"
 
     def __init__(self, args) -> None:
         super().__init__(args)

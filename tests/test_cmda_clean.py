@@ -33,9 +33,9 @@ FORBIDDEN_IMPORTS = (
     "training.methods.openjev",
     "training.methods.multi_choice",
     "training.methods.builtin_abstention",
-    "training.methods.riskjev.vision",
-    "training.methods.riskjev.tricks.builtin_abstention",
-    "training.methods.riskjev.tricks.vision",
+    "training.methods.shield_jev.vision",
+    "training.methods.shield_jev.tricks.builtin_abstention",
+    "training.methods.shield_jev.tricks.vision",
     "training.runtime.checkpoint_soup",
     "jev_pipeline.orchestrator",
 )
@@ -61,7 +61,7 @@ def test_no_forbidden_legacy_imports():
 
 
 def test_trick_registry_contains_only_paper_cmda_tricks():
-    from training.methods.riskjev.tricks import TRICK_REGISTRY
+    from training.methods.shield_jev.tricks import TRICK_REGISTRY
 
     names = {cls.name for cls in TRICK_REGISTRY.all()}
     assert names == EXPECTED_TRICKS
@@ -69,7 +69,7 @@ def test_trick_registry_contains_only_paper_cmda_tricks():
 
 @pytest.mark.parametrize("cfg_name", ["shield_jev_9b_arm23.json", "shield_jev_27b_arm26.json"])
 def test_arm23_and_arm26_recipes_parse_and_validate(cfg_name: str):
-    from training.trainers.riskjev.train import configuration
+    from training.trainers.shield_jev.train import configuration
 
     cfg_path = ROOT / "configs" / cfg_name
     args = configuration(["--config", str(cfg_path), "--print-config"])
@@ -108,9 +108,9 @@ def test_jev_pipeline_configs_validate_and_translate(cfg_name: str):
 
 def test_eq1_categorical_ce_brier_and_soft_cap():
     torch = pytest.importorskip("torch")
-    from training.methods.riskjev.tricks.base import BatchContext
-    from training.methods.riskjev.tricks.ce_brier import CEBrierTrick
-    from training.methods.riskjev.tricks.component_loss_control import ComponentLossControlTrick
+    from training.methods.shield_jev.tricks.base import BatchContext
+    from training.methods.shield_jev.tricks.ce_brier import CEBrierTrick
+    from training.methods.shield_jev.tricks.component_loss_control import ComponentLossControlTrick
 
     args = argparse.Namespace(brier_weight=1.0, categorical_label_smoothing=0.0, grc_loss_soft_cap=5.0, component_loss_weights=None)
     ce_trick = CEBrierTrick(args)
@@ -138,7 +138,7 @@ def test_eq1_categorical_ce_brier_and_soft_cap():
 
 def test_eq2_and_eq3_five_scalar_mc_readout_and_loss():
     torch = pytest.importorskip("torch")
-    from training.methods.riskjev.tricks.mc_readout import MCReadoutTrick, StatsOnlyMCReadout, install_mc_readout
+    from training.methods.shield_jev.tricks.mc_readout import MCReadoutTrick, StatsOnlyMCReadout, install_mc_readout
 
     class DummyModel(torch.nn.Module):
         def __init__(self):
@@ -181,9 +181,9 @@ def test_eq2_and_eq3_five_scalar_mc_readout_and_loss():
 
 def test_eq4_paired_abstention_and_forward_kl():
     torch = pytest.importorskip("torch")
-    from training.methods.riskjev.distillation import candidate_kl
-    from training.methods.riskjev.tricks.base import BatchContext
-    from training.methods.riskjev.tricks.paired_refusal import PairedRefusalContrastTrick
+    from training.methods.shield_jev.distillation import candidate_kl
+    from training.methods.shield_jev.tricks.base import BatchContext
+    from training.methods.shield_jev.tricks.paired_refusal import PairedRefusalContrastTrick
 
     args = argparse.Namespace(
         model="/tmp/fake-model",
@@ -206,7 +206,7 @@ def test_eq4_paired_abstention_and_forward_kl():
         "options": ["Opt1", "Opt2", "不在选项中"],
         "target": [1, 0, 0],
         "metadata": {
-            "riskjev_abstention": {
+            "shield_jev_abstention": {
                 "role": "present",
                 "parent_id": "orig1",
                 "pair_id": "pair1",
@@ -222,7 +222,7 @@ def test_eq4_paired_abstention_and_forward_kl():
         "options": ["Distractor", "Opt2", "不在选项中"],
         "target": [0, 0, 1],
         "metadata": {
-            "riskjev_abstention": {
+            "shield_jev_abstention": {
                 "role": "missing",
                 "parent_id": "orig1",
                 "pair_id": "pair1",

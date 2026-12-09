@@ -43,7 +43,7 @@ def _select_experiments_root(preferred_roots=()):
 
 def experiment_output(value):
     path = Path(value).expanduser()
-    local = os.environ.get('RISK_JEV_LOCAL_EXPERIMENT_ROOT')
+    local = os.environ.get('SHIELD_JEV_LOCAL_EXPERIMENT_ROOT')
     if local:
         root = Path(local).resolve()
         path = (root / path).resolve()
@@ -58,7 +58,7 @@ def experiment_output(value):
         if relative is None:
             raise ValueError(f'实验产物必须写入 {EXPERIMENTS} 下的具体实验目录：{path}')
 
-    scope_env = os.environ.get('RISK_JEV_EXPERIMENT_DIR')
+    scope_env = os.environ.get('SHIELD_JEV_EXPERIMENT_DIR')
     scope_relative = None
     scope_root = None
     if scope_env:

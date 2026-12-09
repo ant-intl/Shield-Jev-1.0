@@ -90,7 +90,7 @@ def build_metadata(
             'general_hard_supervised=True requires training_family="general" and joint_component="general"'
         )
     if apply_ref_kl is None:
-        # Preserve RiskJEV KL isolation: only general replay applies frozen ref KL.
+        # Preserve Shield-Jev 1.0 KL isolation: only general replay applies frozen ref KL.
         apply_ref_kl = training_family == 'general' and joint_component == 'general'
     general_route = (
         'specialist_hard'
@@ -129,14 +129,14 @@ def build_metadata(
     return meta
 
 
-def validate_riskjev_routing(
+def validate_shield_jev_routing(
     row: dict[str, Any],
     *,
     hard_threshold: float = GENERAL_HARD_THRESHOLD_DEFAULT,
     require_routing: bool = False,
     location: str = 'record',
 ) -> dict[str, Any]:
-    """Validate RiskJEVMethod routing invariants (KL isolation, Type-G1 hard gate, MC/refusal guards)."""
+    """Validate ShieldJevMethod routing invariants (KL isolation, Type-G1 hard gate, MC/refusal guards)."""
     meta = row.get('metadata') or {}
     family = meta.get('training_family')
     if family is None:
@@ -152,7 +152,7 @@ def validate_riskjev_routing(
     if is_gen_kl and row.get('kind') == 'multi-choice':
         raise ValueError(
             f'{location}: multi-choice rows cannot be routed as general KL replay '
-            '(RiskJEVModel rejects distilling a learned multi-choice readout toward itself)'
+            '(ShieldJevModel rejects distilling a learned multi-choice readout toward itself)'
         )
     if hard_sup:
         if not is_gen_kl:
@@ -173,9 +173,9 @@ def validate_riskjev_routing(
             raise ValueError(f'{location}: refusal row must have kind="choice"')
         if row['options'].count(REFUSAL_OPTION_LABEL) != 1:
             raise ValueError(f'{location}: refusal row requires exactly one {REFUSAL_OPTION_LABEL!r} option')
-        abst_items = [meta[k] for k in ('riskjev_abstention', 'abstention_v6') if k in meta]
+        abst_items = [meta[k] for k in ('shield_jev_abstention', 'abstention_v6') if k in meta]
         if len(abst_items) != 1 or not isinstance(abst_items[0], dict):
-            raise ValueError(f'{location}: refusal row requires exactly one riskjev_abstention/abstention_v6 dict')
+            raise ValueError(f'{location}: refusal row requires exactly one shield_jev_abstention/abstention_v6 dict')
         info = abst_items[0]
         if info.get('role') not in ('present', 'missing'):
             raise ValueError(f'{location}: refusal role must be "present" or "missing"')
@@ -224,7 +224,7 @@ def ensure_v1_record(row: dict[str, Any], *, require_taxonomy: bool = True, loca
     from ..adapters.repo_bridge import validate_core_record
 
     validate_core_record(row, location=location)
-    validate_riskjev_routing(row, require_routing=False, location=location)
+    validate_shield_jev_routing(row, require_routing=False, location=location)
 
     if require_taxonomy:
         tax = row.get('metadata', {}).get('taxonomy')

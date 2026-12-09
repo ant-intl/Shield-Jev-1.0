@@ -8,7 +8,7 @@ from typing import Any
 
 from training.data.abstention_v6 import LABEL
 
-from .base import BatchContext, RiskJEVTrick, register_trick
+from .base import BatchContext, ShieldJevTrick, register_trick
 
 
 def refusal_penalty(logits, row: dict[str, Any], active: bool):
@@ -25,7 +25,7 @@ def refusal_penalty(logits, row: dict[str, Any], active: bool):
 def abstention_info(row: dict[str, Any]) -> dict[str, Any] | None:
     """Validate and extract matched-pair abstention metadata from a record."""
     metadata = row.get("metadata", {})
-    items = [metadata[key] for key in ("riskjev_abstention", "abstention_v6") if key in metadata]
+    items = [metadata[key] for key in ("shield_jev_abstention", "abstention_v6") if key in metadata]
     if len(items) > 1:
         raise ValueError("Use only one abstention annotation per record")
     if not items:
@@ -51,7 +51,7 @@ def abstention_info(row: dict[str, Any]) -> dict[str, Any] | None:
 
 
 @register_trick
-class PairedRefusalContrastTrick(RiskJEVTrick):
+class PairedRefusalContrastTrick(ShieldJevTrick):
     name = "paired_refusal_contrast"
     category = "abstention"
     order = 60
@@ -69,7 +69,7 @@ class PairedRefusalContrastTrick(RiskJEVTrick):
         "refusal_present_max_prob": 0.08,
         "refusal_missing_min_prob": 0.72,
     }
-    repo_reference = "training/methods/riskjev/tricks/paired_refusal.py"
+    repo_reference = "training/methods/shield_jev/tricks/paired_refusal.py"
 
     def __init__(self, args) -> None:
         super().__init__(args)

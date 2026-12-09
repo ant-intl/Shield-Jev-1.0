@@ -1,4 +1,4 @@
-"""Train Shield-Jev / RiskJEV (CMDA) from a JSON recipe or CLI flags."""
+"""Train Shield-Jev / Shield-Jev 1.0 (CMDA) from a JSON recipe or CLI flags."""
 from __future__ import annotations
 
 import argparse
@@ -7,7 +7,7 @@ import math
 import os
 from pathlib import Path
 
-from training.methods.riskjev.tricks import TRICK_REGISTRY
+from training.methods.shield_jev.tricks import TRICK_REGISTRY
 from training.runtime.training_loop import parser as common_parser, run
 
 
@@ -15,8 +15,8 @@ def parser():
     p = common_parser()
     for action in p._actions:
         if action.dest == "method":
-            action.choices = ("riskjev",)
-            action.default = "riskjev"
+            action.choices = ("shield_jev",)
+            action.default = "shield_jev"
         if action.dest == "revision":
             action.required = False
             action.default = "main"
@@ -82,7 +82,7 @@ def parser():
         seed=42,
         calibration_rows=0,
         shuffle=False,
-        method="riskjev",
+        method="shield_jev",
     )
     return p
 
@@ -194,9 +194,9 @@ def main(argv=None):
         ),
         flush=True,
     )
-    from training.methods.riskjev import RiskJEVMethod
+    from training.methods.shield_jev import ShieldJevMethod
 
-    run(args, RiskJEVMethod(args))
+    run(args, ShieldJevMethod(args))
 
 
 if __name__ == "__main__":

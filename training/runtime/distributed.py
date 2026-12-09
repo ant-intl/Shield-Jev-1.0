@@ -94,7 +94,7 @@ class FrozenRows:
 
 def decision_loss_module(model, brier_weight=0.1, method=None):
     if method is None:
-        raise ValueError("decision_loss_module requires an explicit RiskJEVMethod instance")
+        raise ValueError("decision_loss_module requires an explicit ShieldJevMethod instance")
     return method.loss_module(model)
 
 

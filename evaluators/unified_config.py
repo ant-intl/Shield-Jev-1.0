@@ -253,7 +253,7 @@ def prepare_config(config, directory, *, download_models=False, groups=None, all
             else None
         )
         openjev = checkpoint_method in ("openjev", "independent_candidate_lora_nll_brier")
-        slot_checkpoint = checkpoint_method in ("v3", "v4", "riskjev")
+        slot_checkpoint = checkpoint_method in ("v3", "v4", "shield_jev")
         published_batch = model["kind"] in {"elephant", "d3", "clef", "kev", "onejev", "startlux"}
         if openjev or published_batch:
             model.setdefault("batch_size", 32)
@@ -371,7 +371,7 @@ def model_identity(model, cache=None):
         download_key = {"path": "modelhub_download", "base": "base_modelhub_download"}.get(label)
         receipt = None
         if download_key in model:
-            receipt = Path(model[download_key].get("root", root)) / ".risk-jev-modelhub.json"
+            receipt = Path(model[download_key].get("root", root)) / ".shield-jev-modelhub.json"
         files = [path for path in sorted(root.rglob("*")) if path.is_file()
                  and "__pycache__" not in path.parts and ".git" not in path.parts
                  and path != receipt
