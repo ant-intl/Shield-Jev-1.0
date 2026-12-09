@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+outputs/
+*.log
+*.pt
+*.bin
+*.npy

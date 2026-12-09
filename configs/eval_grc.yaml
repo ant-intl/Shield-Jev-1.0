@@ -1,0 +1,26 @@
+version: 1
+devices:
+  - cuda:0
+  - cuda:1
+  - cuda:2
+  - cuda:3
+output_dir: ./outputs/eval_grc
+commit_rows: 256
+partition: balanced
+exclude_easy_benchmarks: true
+
+models:
+  - id: shield-jev-1.0-9b
+    kind: checkpoint
+    path: ./checkpoints/shield-jev-1.0-9b
+    base: ./models/elephant-1
+    multi_choice_mode: native
+    max_input_tokens: 262144
+    temperature: 1.0
+    batch_size: 1
+
+datasets:
+  - id: grc-main
+    path: ../benchmark/benchmark/risk_jev/grc/main.jsonl
+    format: jsonl
+    group: ALL_GRC

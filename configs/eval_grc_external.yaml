@@ -1,0 +1,70 @@
+version: 1
+devices:
+  - cuda:0
+  - cuda:1
+  - cuda:2
+  - cuda:3
+output_dir: ./outputs/eval_grc_external
+commit_rows: 256
+partition: balanced
+exclude_easy_benchmarks: true
+
+models:
+  - id: shield-jev-1.0-9b
+    kind: checkpoint
+    path: ./checkpoints/shield-jev-1.0-9b
+    base: ./models/elephant-1
+    multi_choice_mode: native
+    max_input_tokens: 262144
+    temperature: 1.0
+    batch_size: 1
+
+datasets:
+  - id: grc-rafola
+    path: ../benchmark/benchmark/risk_jev/grc/external/THIRD_PARTY/RaFoLa/test.jsonl
+    format: jsonl
+    group: ALL_GRC
+  - id: grc-fire
+    path: ../benchmark/benchmark/risk_jev/grc/external/THIRD_PARTY/FIRE/test.jsonl
+    format: jsonl
+    group: ALL_GRC
+  - id: grc-sentivent
+    path: ../benchmark/benchmark/risk_jev/grc/external/THIRD_PARTY/SENTiVENT/test.jsonl
+    format: jsonl
+    group: ALL_GRC
+  - id: grc-aims-au
+    path: ../benchmark/benchmark/risk_jev/grc/external/THIRD_PARTY/AIMS.au/test.jsonl
+    format: jsonl
+    group: ALL_GRC
+  - id: grc-aims-uk
+    path: ../benchmark/benchmark/risk_jev/grc/external/THIRD_PARTY/AIMS.uk/test.jsonl
+    format: jsonl
+    group: ALL_GRC
+  - id: grc-aims-ca
+    path: ../benchmark/benchmark/risk_jev/grc/external/THIRD_PARTY/AIMS.ca/test.jsonl
+    format: jsonl
+    group: ALL_GRC
+  - id: grc-legalbench
+    path: ../benchmark/benchmark/risk_jev/grc/external/THIRD_PARTY/LegalBench/test.jsonl
+    format: jsonl
+    group: ALL_GRC
+  - id: grc-edinet-bench
+    path: ../benchmark/benchmark/risk_jev/grc/external/FINCRIME/EDINET-Bench/test.jsonl
+    format: jsonl
+    group: ALL_GRC
+  - id: grc-difraud-job-scams
+    path: ../benchmark/benchmark/risk_jev/grc/external/FINCRIME/DIFrauD-job_scams/test.jsonl
+    format: jsonl
+    group: ALL_GRC
+  - id: grc-amlworld-compact
+    path: ../benchmark/benchmark/risk_jev/grc/external/FINCRIME/AMLworld-Compact/test.jsonl
+    format: jsonl
+    group: ALL_GRC
+  - id: grc-icfd31k-cross-domain
+    path: ../benchmark/benchmark/risk_jev/grc/external/FINCRIME/ICFD-31k/cross_domain.jsonl
+    format: jsonl
+    group: ALL_GRC
+  - id: grc-icfd31k-test
+    path: ../benchmark/benchmark/risk_jev/grc/external/FINCRIME/ICFD-31k/test.jsonl
+    format: jsonl
+    group: ALL_GRC

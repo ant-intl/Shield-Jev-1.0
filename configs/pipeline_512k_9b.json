@@ -1,0 +1,100 @@
+{
+  "protocol": "jev-pipeline-v1",
+  "run_name": "shield-jev-1.0-9b-arm23-512k",
+  "workspace": {
+    "experiment_dir": "./outputs/pipeline_9b_arm23"
+  },
+  "stages": {
+    "training": [
+      {
+        "plugin": "plan_and_launch",
+          "params": {
+            "trainer": "riskjev",
+            "execute": false,
+            "nproc_per_node": 16,
+            "base_model": "/home/admin/risk-jev-models/elephant-1",
+            "train_data": [
+              "./data/train/arm13_512k_champion/manifest.json"
+            ],
+            "steps": 4000,
+            "max_length": 16384,
+            "train_batch_size": 2,
+            "accumulation": 4,
+            "seed": 42,
+            "shuffle": false,
+            "reference_predictions": "./data/reference/g_arm11_9b.jsonl",
+            "output_dir": "./outputs/pipeline_9b_arm23/training",
+            "checkpoint_dir": "./outputs/pipeline_9b_arm23/checkpoints",
+            "tricks": {
+              "ce_brier": {
+                "enabled": true,
+                "brier_weight": 1.0,
+                "categorical_label_smoothing": 0.0
+              },
+              "component_loss_control": {
+                "enabled": true,
+                "grc_loss_soft_cap": 5.0
+              },
+              "selective_kl_replay": {
+                "enabled": true,
+                "kl_weight": 3.4,
+                "kl_temperature": 2.0,
+                "expected_general_per_step": 50
+              },
+              "general_hard_specialist": {
+                "enabled": true,
+                "general_supervised_weight": 0.0,
+                "general_hard_supervised_weight": 0.9,
+                "general_hard_threshold": 0.98,
+                "general_hard_require_tag": true,
+                "general_hard_kl_weight": 0.22,
+                "general_hard_label_smoothing": 0.018,
+                "general_hard_brier_weight": 0.25
+              },
+              "mc_stats_readout": {
+                "enabled": true,
+                "mc_learnable_calibration": true,
+                "mc_stats_only": true,
+                "mc_bias_init": 7.6626,
+                "mc_log_temperature_init": 0.0,
+                "mc_calibration_lr": 0.0005,
+                "mc_neg_weight": 1.38,
+                "mc_brier_mean": true,
+                "mc_brier_weight": 2.2,
+                "mc_margin_weight": 0.38,
+                "mc_margin": 0.38,
+                "mc_neg_margin_scale": 1.44
+              },
+              "paired_refusal_contrast": {
+                "enabled": true,
+                "batch_assignment": "paired-length-balanced",
+                "abstention_penalty_weight": 0.25,
+                "abstention_missing_weight": 0.0,
+                "refusal_pair_loss_weight": 1.42,
+                "refusal_pair_margin": 0.72,
+                "refusal_present_sep_scale": 1.35,
+                "refusal_present_hinge_weight": 0.84,
+                "refusal_present_max_prob": 0.08,
+                "refusal_missing_hinge_weight": 0.56,
+                "refusal_missing_min_prob": 0.72
+              },
+              "lora_plus": {
+                "enabled": false,
+                "lora_plus_lr_ratio": 1.0
+              },
+              "lora_regularization": {
+                "enabled": true,
+                "lora_rank": 32,
+                "lora_weight_decay": 0.025,
+                "warmup_fraction": 0.05
+              },
+              "param_group_lrs": {
+                "enabled": true,
+                "lr": 3.8e-06
+              }
+            }
+          }
+        }
+      ]
+  }
+}

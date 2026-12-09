@@ -1,0 +1,82 @@
+version: 1
+devices:
+  - cuda:0
+  - cuda:1
+  - cuda:2
+  - cuda:3
+output_dir: ./outputs/eval_core
+commit_rows: 256
+partition: balanced
+exclude_easy_benchmarks: false
+
+models:
+  - id: shield-jev-1.0-9b
+    kind: checkpoint
+    path: ./checkpoints/shield-jev-1.0-9b
+    base: ./models/elephant-1
+    multi_choice_mode: native
+    max_input_tokens: 262144
+    temperature: 1.0
+    batch_size: 1
+
+datasets:
+  - id: cmmlu
+    path: ../benchmark/benchmark/risk_jev/general/cmmlu.jsonl
+    format: jsonl
+    group: GENERAL
+  - id: codejudgebench
+    path: ../benchmark/benchmark/risk_jev/general/CodeJudgeBench/codejudgebench.jsonl
+    format: jsonl
+    group: GENERAL
+  - id: criticbench
+    path: ../benchmark/benchmark/risk_jev/general/CriticBench/criticbench.jsonl
+    format: jsonl
+    group: GENERAL
+  - id: judgebench
+    path: ../benchmark/benchmark/risk_jev/general/JudgeBench/judgebench.jsonl
+    format: jsonl
+    group: GENERAL
+  - id: judgelm
+    path: ../benchmark/benchmark/risk_jev/general/JudgeLM/judgelm.jsonl
+    format: jsonl
+    group: GENERAL
+  - id: judgerbench-chatbot-arena
+    path: ../benchmark/benchmark/risk_jev/general/JudgerBench-Chatbot-Arena/judgerbench_chatbot_arena.jsonl
+    format: jsonl
+    group: GENERAL
+  - id: prmbench
+    path: ../benchmark/benchmark/risk_jev/general/PRMBench/prmbench.jsonl
+    format: jsonl
+    group: GENERAL
+  - id: processbench
+    path: ../benchmark/benchmark/risk_jev/general/ProcessBench/processbench.jsonl
+    format: jsonl
+    group: GENERAL
+  - id: ragtruth
+    path: ../benchmark/benchmark/risk_jev/general/RAGTruth/ragtruth.jsonl
+    format: jsonl
+    group: GENERAL
+  - id: rm-bench
+    path: ../benchmark/benchmark/risk_jev/general/RM-Bench/rmbench.jsonl
+    format: jsonl
+    group: GENERAL
+  - id: jevbench
+    path: ../benchmark/benchmark/risk_jev/general/jevbench/jevbench.jsonl
+    format: jsonl
+    group: GENERAL
+  - id: reward-bench
+    path: ../benchmark/benchmark/risk_jev/general/reward-bench/rewardbench.jsonl
+    format: jsonl
+    group: GENERAL
+  - id: multi-choice-main
+    path: ../benchmark/benchmark/risk_jev/multi_choice/main.jsonl
+    format: jsonl
+    group: MULTI_CHOICE
+  - id: REFUSAL_STRICT_1200
+    path: ../benchmark/benchmark/risk_jev/abstention/absent_option_1200pairs/eval.jsonl
+    format: jsonl
+    group: ABSTENTION
+  - id: REFUSAL_INSUFF_1200
+    path: ../benchmark/benchmark/risk_jev/abstention/insufficient_evidence_1200pairs/eval.jsonl
+    format: jsonl
+    group: ABSTENTION
