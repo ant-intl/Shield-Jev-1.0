@@ -1,0 +1,540 @@
+.env.example
+  h_1bce502269b3b9 1-17
+.gitignore
+  h_1bce502269b3b9 1-19
+LEGAL.md
+  h_1bce502269b3b9 1-7
+README.md
+  h_1bce502269b3b9 1-200
+configs/eval_core.yaml
+  h_1bce502269b3b9 1-82
+configs/eval_grc.yaml
+  h_1bce502269b3b9 1-26
+configs/eval_grc_external.yaml
+  h_1bce502269b3b9 1-70
+configs/pipeline_512k_27b.json
+  h_1bce502269b3b9 1-100
+configs/pipeline_512k_9b.json
+  h_1bce502269b3b9 1-100
+configs/shield_jev_27b_arm26.json
+  h_1bce502269b3b9 1-86
+configs/shield_jev_9b_arm23.json
+  h_1bce502269b3b9 1-86
+core/__init__.py
+  h_1bce502269b3b9 1
+core/abstention.py
+  h_1bce502269b3b9 1-70
+core/api.py
+  h_1bce502269b3b9 1-194
+core/data_process.py
+  h_1bce502269b3b9 1-255
+core/decision_protocol.py
+  h_1bce502269b3b9 1-50
+core/model.py
+  h_1bce502269b3b9 1-3
+core/prefix_cache.py
+  h_1bce502269b3b9 1-214
+core/records.py
+  h_1bce502269b3b9 1-211
+deployment/admit_eval.py
+  h_1bce502269b3b9 1-51
+deployment/fast_stage_model.py
+  h_1bce502269b3b9 1-86
+deployment/summarize_phase1.py
+  h_1bce502269b3b9 1-251
+deployment/topology.py
+  h_1bce502269b3b9 1-56
+evaluators/__init__.py
+  h_1bce502269b3b9 1-30
+evaluators/base.py
+  h_1bce502269b3b9 1-189
+evaluators/benchmark.py
+  h_1bce502269b3b9 1-5
+evaluators/cmmlu.py
+  h_1bce502269b3b9 1-28
+evaluators/codejudgebench.py
+  h_1bce502269b3b9 1-6
+evaluators/criticbench.py
+  h_1bce502269b3b9 1-6
+evaluators/easy_benchmarks.py
+  h_1bce502269b3b9 1-42
+evaluators/finriskatlas.py
+  h_1bce502269b3b9 1-7
+evaluators/groups.py
+  h_1bce502269b3b9 1-98
+evaluators/jevbench.py
+  h_1bce502269b3b9 1-8
+evaluators/judgebench.py
+  h_1bce502269b3b9 1-6
+evaluators/judgelm.py
+  h_1bce502269b3b9 1-6
+evaluators/judgerbench_chatbot_arena.py
+  h_1bce502269b3b9 1-6
+evaluators/legal_classification.py
+  h_1bce502269b3b9 1-16
+evaluators/math500.py
+  h_1bce502269b3b9 1-26
+evaluators/normalized.py
+  h_1bce502269b3b9 1-27
+evaluators/prmbench.py
+  h_1bce502269b3b9 1-6
+evaluators/processbench.py
+  h_1bce502269b3b9 1-54
+evaluators/ragtruth.py
+  h_1bce502269b3b9 1-6
+evaluators/registry.py
+  h_1bce502269b3b9 1-139
+evaluators/rewardbench.py
+  h_1bce502269b3b9 1-6
+evaluators/rmbench.py
+  h_1bce502269b3b9 1-6
+evaluators/unified_config.py
+  h_1bce502269b3b9 1-382
+evaluators/unified_data.py
+  h_1bce502269b3b9 1-235
+evaluators/unified_metrics.py
+  h_1bce502269b3b9 1-221
+evaluators/unified_models.py
+  h_1bce502269b3b9 1-418
+evaluators/unified_report.py
+  h_1bce502269b3b9 1-264
+evaluators/unified_runtime.py
+  h_1bce502269b3b9 1-1295
+jev_pipeline/__init__.py
+  h_1bce502269b3b9 1-13
+jev_pipeline/__main__.py
+  h_1bce502269b3b9 1-54
+jev_pipeline/adapters/__init__.py
+  h_1bce502269b3b9 1-15
+jev_pipeline/adapters/repo_bridge.py
+  h_1bce502269b3b9 1-29
+jev_pipeline/clients/__init__.py
+  h_1bce502269b3b9 1-25
+jev_pipeline/clients/openai_compatible.py
+  h_1bce502269b3b9 1-366
+jev_pipeline/io_utils.py
+  h_1bce502269b3b9 1-61
+jev_pipeline/registry.py
+  h_1bce502269b3b9 1-75
+jev_pipeline/runner.py
+  h_1bce502269b3b9 1-146
+jev_pipeline/schemas/__init__.py
+  h_1bce502269b3b9 1-30
+jev_pipeline/schemas/config.py
+  h_1bce502269b3b9 1-46
+jev_pipeline/schemas/records.py
+  h_1bce502269b3b9 1-299
+jev_pipeline/schemas/taxonomy.py
+  h_1bce502269b3b9 1-58
+jev_pipeline/schemas/unified_taxonomy_v1.json
+  h_1bce502269b3b9 1-3736
+jev_pipeline/stages/__init__.py
+  h_1bce502269b3b9 1-3
+jev_pipeline/stages/augmentation/__init__.py
+  h_1bce502269b3b9 1-5
+jev_pipeline/stages/augmentation/chain.py
+  h_1bce502269b3b9 1-634
+jev_pipeline/stages/augmentation/choice_transforms.py
+  h_1bce502269b3b9 1-121
+jev_pipeline/stages/augmentation/robustness.py
+  h_1bce502269b3b9 1-381
+jev_pipeline/stages/evaluation/__init__.py
+  h_1bce502269b3b9 1-45
+jev_pipeline/stages/mining/__init__.py
+  h_1bce502269b3b9 1-4
+jev_pipeline/stages/mixture/__init__.py
+  h_1bce502269b3b9 1-5
+jev_pipeline/stages/mixture/shield_jev_slotted_mixer.py
+  h_1bce502269b3b9 1-1994
+jev_pipeline/stages/quality/__init__.py
+  h_1bce502269b3b9 1-5
+jev_pipeline/stages/quality/leak_guard.py
+  h_1bce502269b3b9 1-234
+jev_pipeline/stages/synthesis/__init__.py
+  h_1bce502269b3b9 1-5
+jev_pipeline/stages/synthesis/llm_seed_driven.py
+  h_1bce502269b3b9 1-206
+jev_pipeline/stages/training/__init__.py
+  h_1bce502269b3b9 1-4
+jev_pipeline/stages/training/launcher.py
+  h_1bce502269b3b9 1-179
+jev_pipeline/stages/training/tricks.py
+  h_1bce502269b3b9 1-75
+metrics/__init__.py
+  h_1bce502269b3b9 1
+metrics/aggregate.py
+  h_1bce502269b3b9 1-25
+metrics/calibration.py
+  h_1bce502269b3b9 1-178
+metrics/metrics.py
+  h_1bce502269b3b9 1-349
+metrics/multilabel.py
+  h_1bce502269b3b9 1-84
+requirements-cuda.txt
+  h_1bce502269b3b9 1-2
+requirements.txt
+  h_1bce502269b3b9 1-23
+rewards/__init__.py
+  h_1bce502269b3b9 1-14
+rewards/ce.py
+  h_1bce502269b3b9 1-10
+rewards/ce_brier.py
+  h_1bce502269b3b9 1-28
+rewards/focal.py
+  h_1bce502269b3b9 1-12
+rewards/permutation_kl.py
+  h_1bce502269b3b9 1-15
+rewards/proper.py
+  h_1bce502269b3b9 1-22
+rewards/rps.py
+  h_1bce502269b3b9 1-13
+tests/test_cmda_clean.py
+  h_1bce502269b3b9 1-250
+tools/decision_index_kit/.gitignore
+  h_1bce502269b3b9 1-12
+tools/decision_index_kit/LICENSE
+  h_1bce502269b3b9 1-21
+tools/decision_index_kit/README.md
+  h_1bce502269b3b9 1-287
+tools/decision_index_kit/decision_index/__init__.py
+  h_1bce502269b3b9 1
+tools/decision_index_kit/decision_index/__main__.py
+  h_1bce502269b3b9 1-4
+tools/decision_index_kit/decision_index/cli.py
+  h_1bce502269b3b9 1-343
+tools/decision_index_kit/decision_index/constants.py
+  h_1bce502269b3b9 1-37
+tools/decision_index_kit/decision_index/data/benchmarks.json
+  h_1bce502269b3b9 1-1179
+tools/decision_index_kit/decision_index/data/chance-baselines.json
+  h_1bce502269b3b9 1-895
+tools/decision_index_kit/decision_index/data/index-0.2.1.json
+  h_1bce502269b3b9 1-465
+tools/decision_index_kit/decision_index/data/index-0.2.json
+  h_1bce502269b3b9 1-442
+tools/decision_index_kit/decision_index/data/index-0.3.json
+  h_1bce502269b3b9 1-447
+tools/decision_index_kit/decision_index/data/index-panel.json
+  h_1bce502269b3b9 1-416
+tools/decision_index_kit/decision_index/data/release-v2.1/bright-subset.json
+  h_1bce502269b3b9 1-629
+tools/decision_index_kit/decision_index/data/release-v2.1/home-appliances-subset.json
+  h_1bce502269b3b9 1-267
+tools/decision_index_kit/decision_index/data/release-v2.1/toolret-subset.json
+  h_1bce502269b3b9 1-1970
+tools/decision_index_kit/decision_index/data/release-v2/acos-subset.json
+  h_1bce502269b3b9 1-1992
+tools/decision_index_kit/decision_index/data/release-v2/retrieval-subsets.json
+  h_1bce502269b3b9 1-1767
+tools/decision_index_kit/decision_index/data/vision-0.3.json
+  h_1bce502269b3b9 1-364
+tools/decision_index_kit/decision_index/editions.py
+  h_1bce502269b3b9 1-189
+tools/decision_index_kit/decision_index/engines/__init__.py
+  h_1bce502269b3b9 1-23
+tools/decision_index_kit/decision_index/engines/base.py
+  h_1bce502269b3b9 1-88
+tools/decision_index_kit/decision_index/engines/http.py
+  h_1bce502269b3b9 1-49
+tools/decision_index_kit/decision_index/engines/transformers_engine.py
+  h_1bce502269b3b9 1-196
+tools/decision_index_kit/decision_index/hf_job.py
+  h_1bce502269b3b9 1-82
+tools/decision_index_kit/decision_index/pipeline.py
+  h_1bce502269b3b9 1-146
+tools/decision_index_kit/decision_index/runner.py
+  h_1bce502269b3b9 1-110
+tools/decision_index_kit/decision_index/scoring/added.py
+  h_1bce502269b3b9 1-63
+tools/decision_index_kit/decision_index/scoring/index.py
+  h_1bce502269b3b9 1-230
+tools/decision_index_kit/decision_index/scoring/index02.py
+  h_1bce502269b3b9 1-156
+tools/decision_index_kit/decision_index/scoring/metrics.py
+  h_1bce502269b3b9 1-128
+tools/decision_index_kit/decision_index/scoring/report.py
+  h_1bce502269b3b9 1-231
+tools/decision_index_kit/decision_index/suite/build/acquire.py
+  h_1bce502269b3b9 1-172
+tools/decision_index_kit/decision_index/suite/build/adapters_added.py
+  h_1bce502269b3b9 1-230
+tools/decision_index_kit/decision_index/suite/build/adapters_creative.py
+  h_1bce502269b3b9 1-178
+tools/decision_index_kit/decision_index/suite/build/adapters_mechanical.py
+  h_1bce502269b3b9 1-181
+tools/decision_index_kit/decision_index/suite/build/adapters_retrieval.py
+  h_1bce502269b3b9 1-178
+tools/decision_index_kit/decision_index/suite/build/adapters_scored.py
+  h_1bce502269b3b9 1-356
+tools/decision_index_kit/decision_index/suite/build/adapters_selection.py
+  h_1bce502269b3b9 1-180
+tools/decision_index_kit/decision_index/suite/build/freeze.py
+  h_1bce502269b3b9 1-109
+tools/decision_index_kit/decision_index/suite/build/gsm8k_v3.py
+  h_1bce502269b3b9 1-225
+tools/decision_index_kit/decision_index/suite/build/home_appliance.py
+  h_1bce502269b3b9 1-211
+tools/decision_index_kit/decision_index/suite/build/layout.py
+  h_1bce502269b3b9 1-90
+tools/decision_index_kit/decision_index/suite/build/normalize_direct.py
+  h_1bce502269b3b9 1-107
+tools/decision_index_kit/decision_index/suite/build/normalize_text.py
+  h_1bce502269b3b9 1-347
+tools/decision_index_kit/decision_index/suite/build/rebuild.py
+  h_1bce502269b3b9 1-110
+tools/decision_index_kit/decision_index/suite/build/release_v2.py
+  h_1bce502269b3b9 1-68
+tools/decision_index_kit/decision_index/suite/download.py
+  h_1bce502269b3b9 1-64
+tools/decision_index_kit/decision_index/suite/io.py
+  h_1bce502269b3b9 1-120
+tools/decision_index_kit/decision_index/suite/sample.py
+  h_1bce502269b3b9 1-39
+tools/decision_index_kit/decision_index/vision/build.py
+  h_1bce502269b3b9 1-608
+tools/decision_index_kit/decision_index/vision/convert.py
+  h_1bce502269b3b9 1-250
+tools/decision_index_kit/decision_index/vision/engines.py
+  h_1bce502269b3b9 1-346
+tools/decision_index_kit/decision_index/vision/images.py
+  h_1bce502269b3b9 1-101
+tools/decision_index_kit/decision_index/vision/rows.py
+  h_1bce502269b3b9 1-123
+tools/decision_index_kit/decision_index/vision/run.py
+  h_1bce502269b3b9 1-131
+tools/decision_index_kit/decision_index/vision/score.py
+  h_1bce502269b3b9 1-74
+tools/decision_index_kit/decision_index/vision/spec.py
+  h_1bce502269b3b9 1-38
+tools/decision_index_kit/docs/edition-0.1.md
+  h_1bce502269b3b9 1-73
+tools/decision_index_kit/docs/engines.md
+  h_1bce502269b3b9 1-75
+tools/decision_index_kit/docs/format.md
+  h_1bce502269b3b9 1-43
+tools/decision_index_kit/docs/suite.md
+  h_1bce502269b3b9 1-120
+tools/decision_index_kit/docs/vision.md
+  h_1bce502269b3b9 1-131
+tools/decision_index_kit/hub/0.2.1/manifest.json
+  h_1bce502269b3b9 1-1090
+tools/decision_index_kit/hub/0.2/manifest.json
+  h_1bce502269b3b9 1-1051
+tools/decision_index_kit/hub/0.3/manifest.json
+  h_1bce502269b3b9 1-1111
+tools/decision_index_kit/hub/excluded-questions.json
+  h_1bce502269b3b9 1-14545
+tools/decision_index_kit/hub/manifest.json
+  h_1bce502269b3b9 1-118532
+tools/decision_index_kit/pyproject.toml
+  h_1bce502269b3b9 1-47
+tools/decision_index_kit/scripts/prepare_hub_upload.py
+  h_1bce502269b3b9 1-52
+tools/decision_index_kit/tests/fixtures/board-0.2.1.json
+  h_1bce502269b3b9 1
+tools/decision_index_kit/tests/fixtures/board-0.2.json
+  h_1bce502269b3b9 1
+tools/decision_index_kit/tests/fixtures/board-0.3.json
+  h_1bce502269b3b9 1-2106
+tools/decision_index_kit/tests/fixtures/vision-public-0.3.json
+  h_1bce502269b3b9 1-77
+tools/decision_index_kit/tests/test_editions.py
+  h_1bce502269b3b9 1-52
+tools/decision_index_kit/tests/test_index.py
+  h_1bce502269b3b9 1-101
+tools/decision_index_kit/tests/test_index02.py
+  h_1bce502269b3b9 1-135
+tools/decision_index_kit/tests/test_index021.py
+  h_1bce502269b3b9 1-133
+tools/decision_index_kit/tests/test_index03.py
+  h_1bce502269b3b9 1-57
+tools/decision_index_kit/tests/test_metrics.py
+  h_1bce502269b3b9 1-58
+tools/decision_index_kit/tests/test_report_and_engine.py
+  h_1bce502269b3b9 1-58
+tools/decision_index_kit/tests/test_runner.py
+  h_1bce502269b3b9 1-28
+tools/decision_index_kit/tests/test_suite_build.py
+  h_1bce502269b3b9 1-25
+tools/decision_index_kit/tests/test_vision.py
+  h_1bce502269b3b9 1-329
+tools/eval_insufficient_evidence_runner.py
+  h_1bce502269b3b9 1-242
+tools/run_decision_index_shard.py
+  h_1bce502269b3b9 1-426
+tools/score_decision_index.py
+  h_1bce502269b3b9 1-290
+training/data/__init__.py
+  h_1bce502269b3b9 1
+training/data/abstention_v6.py
+  h_1bce502269b3b9 1-165
+training/data/audit_structure.py
+  h_1bce502269b3b9 1-552
+training/data/difficulty/__init__.py
+  h_1bce502269b3b9 1
+training/data/difficulty/__main__.py
+  h_1bce502269b3b9 1-52
+training/data/difficulty/annotations.py
+  h_1bce502269b3b9 1-44
+training/data/difficulty/batched.py
+  h_1bce502269b3b9 1-471
+training/data/difficulty/fleet/__init__.py
+  h_1bce502269b3b9 1
+training/data/difficulty/fleet/prepare.py
+  h_1bce502269b3b9 1-276
+training/data/difficulty/fleet/source_claims.py
+  h_1bce502269b3b9 1-20
+training/data/difficulty/fleet/source_ranges.py
+  h_1bce502269b3b9 1-120
+training/data/difficulty/fleet/source_worker.py
+  h_1bce502269b3b9 1-225
+training/data/difficulty/fleet/submit_sources.py
+  h_1bce502269b3b9 1-24
+training/data/difficulty/fleet/worker.py
+  h_1bce502269b3b9 1-231
+training/data/difficulty/inputs.py
+  h_1bce502269b3b9 1-196
+training/data/difficulty/nll.py
+  h_1bce502269b3b9 1-49
+training/data/difficulty/prepare_sampling.py
+  h_1bce502269b3b9 1-69
+training/data/difficulty/runner.py
+  h_1bce502269b3b9 1-357
+training/data/difficulty/sampling.py
+  h_1bce502269b3b9 1-92
+training/data/difficulty/storage.py
+  h_1bce502269b3b9 1-43
+training/data/difficulty/streaming.py
+  h_1bce502269b3b9 1-248
+training/data/difficulty/verify_sampling.py
+  h_1bce502269b3b9 1-12
+training/data/indexed_rows.py
+  h_1bce502269b3b9 1-154
+training/data/launch_data.py
+  h_1bce502269b3b9 1-95
+training/data/materials.py
+  h_1bce502269b3b9 1-24
+training/data/mixture/__init__.py
+  h_1bce502269b3b9 1
+training/data/mixture/__main__.py
+  h_1bce502269b3b9 1-43
+training/data/mixture/design.py
+  h_1bce502269b3b9 1-117
+training/data/mixture/files.py
+  h_1bce502269b3b9 1-50
+training/data/mixture/prepare.py
+  h_1bce502269b3b9 1-236
+training/data/mixture/question_variants.py
+  h_1bce502269b3b9 1-268
+training/data/mixture/quota.py
+  h_1bce502269b3b9 1-21
+training/data/mixture/recipe.py
+  h_1bce502269b3b9 1-159
+training/data/mixture/sampling.py
+  h_1bce502269b3b9 1-119
+training/data/mixture/task_types.py
+  h_1bce502269b3b9 1-49
+training/data/mixture/verify.py
+  h_1bce502269b3b9 1-90
+training/data/prepare_v5_lengths.py
+  h_1bce502269b3b9 1-116
+training/data/rows.py
+  h_1bce502269b3b9 1-28
+training/data/schedule_augment.py
+  h_1bce502269b3b9 1-1354
+training/data/storage.py
+  h_1bce502269b3b9 1-107
+training/methods/common/ppu_fla_l2norm.py
+  h_1bce502269b3b9 1-290
+training/methods/shield_jev/__init__.py
+  h_1bce502269b3b9 1-30
+training/methods/shield_jev/distillation.py
+  h_1bce502269b3b9 1-45
+training/methods/shield_jev/method.py
+  h_1bce502269b3b9 1-398
+training/methods/shield_jev/model.py
+  h_1bce502269b3b9 1-534
+training/methods/shield_jev/prompt.py
+  h_1bce502269b3b9 1-199
+training/methods/shield_jev/runtime.py
+  h_1bce502269b3b9 1-146
+training/methods/shield_jev/tricks/__init__.py
+  h_1bce502269b3b9 1-35
+training/methods/shield_jev/tricks/base.py
+  h_1bce502269b3b9 1-248
+training/methods/shield_jev/tricks/ce_brier.py
+  h_1bce502269b3b9 1-129
+training/methods/shield_jev/tricks/component_loss_control.py
+  h_1bce502269b3b9 1-175
+training/methods/shield_jev/tricks/general_specialist.py
+  h_1bce502269b3b9 1-211
+training/methods/shield_jev/tricks/lora_plus.py
+  h_1bce502269b3b9 1-90
+training/methods/shield_jev/tricks/lora_regularization.py
+  h_1bce502269b3b9 1-73
+training/methods/shield_jev/tricks/mc_readout.py
+  h_1bce502269b3b9 1-466
+training/methods/shield_jev/tricks/paired_refusal.py
+  h_1bce502269b3b9 1-364
+training/methods/shield_jev/tricks/selective_kl.py
+  h_1bce502269b3b9 1-159
+training/runtime/__init__.py
+  h_1bce502269b3b9 1
+training/runtime/batch_updates.py
+  h_1bce502269b3b9 1-27
+training/runtime/batched_execution.py
+  h_1bce502269b3b9 1-24
+training/runtime/ddp_batches.py
+  h_1bce502269b3b9 1-375
+training/runtime/ddp_evaluation.py
+  h_1bce502269b3b9 1-46
+training/runtime/ddp_execution.py
+  h_1bce502269b3b9 1-19
+training/runtime/distributed.py
+  h_1bce502269b3b9 1-115
+training/runtime/environment.py
+  h_1bce502269b3b9 1-171
+training/runtime/evaluation.py
+  h_1bce502269b3b9 1-104
+training/runtime/experiment_paths.py
+  h_1bce502269b3b9 1-84
+training/runtime/inference_attention.py
+  h_1bce502269b3b9 1-723
+training/runtime/kernels.py
+  h_1bce502269b3b9 1-39
+training/runtime/local_distributed.py
+  h_1bce502269b3b9 1-11
+training/runtime/model_parallel.py
+  h_1bce502269b3b9 1-111
+training/runtime/optimization.py
+  h_1bce502269b3b9 1-135
+training/runtime/output_logging.py
+  h_1bce502269b3b9 1-28
+training/runtime/provenance.py
+  h_1bce502269b3b9 1-49
+training/runtime/run_identity.py
+  h_1bce502269b3b9 1-88
+training/runtime/sampling.py
+  h_1bce502269b3b9 1-101
+training/runtime/snapshot.py
+  h_1bce502269b3b9 1-69
+training/runtime/timing.py
+  h_1bce502269b3b9 1-108
+training/runtime/training_loop.py
+  h_1bce502269b3b9 1-547
+training/runtime/training_state.py
+  h_1bce502269b3b9 1-61
+training/trainers/shield_jev/train.py
+  h_1bce502269b3b9 1-203
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "132079619297fd6e13eb9c664dfd23db78e08006",
+  "prompts": {},
+  "humans": {
+    "h_1bce502269b3b9": {
+      "author": "钟点 <suyang.zsy@ant-intl.com>"
+    }
+  }
+}
