@@ -264,7 +264,7 @@ def run(config, config_path):
     baseline_identity(config)
     acceptance = read_json(Path(config['output_dir']) / 'verification/acceptance.json')
     if acceptance['status'] != 'passed' or acceptance['identity_sha256'] != digest(identity):
-        raise ValueError('正式标注要求对应运行身份的真实 PPU 验收')
+        raise ValueError('正式标注要求对应运行身份的真实加速卡验收')
     output = Path(config['output_dir'])
     with (output / '.run.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

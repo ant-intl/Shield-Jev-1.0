@@ -251,8 +251,8 @@ def main():
     parser.add_argument('--scope', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--workers', type=int, default=3)
-    parser.add_argument('--groups', nargs='+', choices=['ALL_GRC', 'GENERAL', 'ALL_ANTGROUP'],
-                        default=['ALL_GRC', 'GENERAL', 'ALL_ANTGROUP'])
+    parser.add_argument('--groups', nargs='+', choices=['ALL_GRC', 'GENERAL', 'ALL_DOMAIN'],
+                        default=['ALL_GRC', 'GENERAL', 'ALL_DOMAIN'])
     parser.add_argument('--models', nargs='+')
     parser.add_argument('--reuse-model-results', action='store_true')
     args = parser.parse_args()

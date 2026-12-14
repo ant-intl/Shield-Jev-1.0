@@ -2,11 +2,11 @@
 
 
 from __future__ import annotations
-from .antchat import (
-    DEFAULT_ANTCHAT_BASE_URL,
-    DEFAULT_ANTCHAT_MODEL,
-    AntChatClient,
-    AntChatConfig,
+from .openai_compatible import (
+    DEFAULT_LLM_BASE_URL,
+    DEFAULT_LLM_MODEL,
+    LLMClientConfig,
+    OpenAICompatibleClient,
     encode_image_data_uri,
     extract_json_block,
     make_multimodal_message,
@@ -14,10 +14,10 @@ from .antchat import (
 )
 
 __all__ = [
-    'AntChatClient',
-    'AntChatConfig',
-    'DEFAULT_ANTCHAT_BASE_URL',
-    'DEFAULT_ANTCHAT_MODEL',
+    'OpenAICompatibleClient',
+    'LLMClientConfig',
+    'DEFAULT_LLM_BASE_URL',
+    'DEFAULT_LLM_MODEL',
     'encode_image_data_uri',
     'extract_json_block',
     'make_multimodal_message',

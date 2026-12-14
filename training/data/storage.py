@@ -14,9 +14,9 @@ def _default_nas_root():
 
 
 _NAS_ROOT = _default_nas_root()
-DATA_ROOT = Path(os.environ.get('SHIELD_JEV_DATA_ROOT', str(_NAS_ROOT / 'investigation_llm/data/jev'))).expanduser().absolute()
-MERGED_ROOT = Path(os.environ.get('SHIELD_JEV_MERGED_ROOT', str(_NAS_ROOT / 'investigation_llm/data/jev_merge'))).expanduser().absolute()
-BENCHMARK_ROOT = Path(os.environ.get('SHIELD_JEV_BENCHMARK_ROOT', str(_NAS_ROOT / 'investigation_llm/benchmark'))).expanduser().absolute()
+DATA_ROOT = Path(os.environ.get('SHIELD_JEV_DATA_ROOT', str(_NAS_ROOT / 'data/jev'))).expanduser().absolute()
+MERGED_ROOT = Path(os.environ.get('SHIELD_JEV_MERGED_ROOT', str(_NAS_ROOT / 'data/jev_merge'))).expanduser().absolute()
+BENCHMARK_ROOT = Path(os.environ.get('SHIELD_JEV_BENCHMARK_ROOT', str(_NAS_ROOT / 'benchmark'))).expanduser().absolute()
 NAS_SOURCE = os.environ.get('SHIELD_JEV_NAS_SOURCE', '')
 NAS_MOUNT_PREFIX = os.environ.get('SHIELD_JEV_NAS_MOUNT_PREFIX', '')
 
@@ -79,7 +79,7 @@ def file_identity(value):
     return {'path': str(path), 'bytes': stat.st_size, 'mtime_ns': stat.st_mtime_ns}
 
 
-def require_grm_nas(value):
+def require_shared_nas(value):
     if not NAS_SOURCE or not NAS_MOUNT_PREFIX or not str(Path(value).absolute()).startswith(NAS_MOUNT_PREFIX):
         return
     anchor = Path(value).resolve()
@@ -103,5 +103,5 @@ def merged_data_directory(value, *, root=MERGED_ROOT):
     resolved = path.resolve()
     if resolved == resolved_root or not resolved.is_relative_to(resolved_root):
         raise ValueError('派生数据必须保存到 ' + str(root) + '/<配方或实验名>')
-    require_grm_nas(resolved)
+    require_shared_nas(resolved)
     return resolved

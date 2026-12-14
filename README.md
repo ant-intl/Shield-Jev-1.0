@@ -14,7 +14,7 @@
     <a href="#-multi-select--counterfactual-abstention"><b>Multi-Select &amp; Abstention</b></a> ·
     <a href="#-production-serving-efficiency"><b>Serving Efficiency</b></a> ·
     <a href="#-cmda-architecture--data-paradigm"><b>CMDA Framework</b></a> ·
-    <a href="https://code.alipay.com/international_risk_intelligence/benchmark/tree/master/benchmark/shield_jev"><b>Benchmark Suite</b></a>
+    <a href="#-companion-benchmark--minimal-reproduction"><b>Benchmark Suite</b></a>
   </p>
 </div>
 
@@ -166,7 +166,7 @@ Evaluated on **NVIDIA L20 (48 GB, BF16)** across single-item GRC inference (`BS=
 
 All five official evaluation suites (**`GRC-Decision-Index`**, **`Multi-Select 13,379`**, **`Absent-Option & Insufficient-Evidence 1,200-Pair Abstention`**, **`12-Benchmark General Suite`**, and **`Public Jev Decision Index v0.3`**, totaling **`1.05M+` evaluation items**) are hosted in the companion benchmark repository:
 
-- **Official Benchmark Suite**: [`international_risk_intelligence/benchmark` → `benchmark/shield_jev/`](https://code.alipay.com/international_risk_intelligence/benchmark/tree/master/benchmark/shield_jev)
+- **Official Benchmark Suite**: Companion `benchmark` repository (`benchmark/shield_jev/`; clone as a sibling `../benchmark` directory for the evaluation commands below).
 
 <details>
 <summary><b>Click to expand: Training, Evaluation &amp; Test Commands</b></summary>
@@ -198,4 +198,3 @@ PYTHONPATH=. python3 -m evaluators.benchmark --config configs/eval_grc_external.
 ## 👥 Team
 
 - **Authors**: Kangzhi Zhang\*, Suyang Zhong\*, Jingzhe Zhu\*, Liyao Sun, Daoyuan Lin, Jing Wang, Zilin Wang, Zeqi Ren, Tian Gan, Hui Wei, Qingqing Sun, Shuai Chen, Tianyi Zhang *(\*Equal contribution)*
-- **构建者**: 原神、钟点、点钰

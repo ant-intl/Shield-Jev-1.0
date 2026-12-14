@@ -3,7 +3,7 @@ from pathlib import Path
 from .registry import BENCHMARKS, DOMAIN_GROUP_SOURCES, benchmark_for_path, existing_case_path, normalize_name
 
 
-GROUPS = ("ALL_ANTGROUP", "ALL_GRC", "GENERAL", "ALL_FINANCE", "ALL_LAW", "MULTI_CHOICE", "ABSTENTION")
+GROUPS = ("ALL_DOMAIN", "ALL_GRC", "GENERAL", "ALL_FINANCE", "ALL_LAW", "MULTI_CHOICE", "ABSTENTION")
 
 
 def normalize_group(value):
@@ -79,7 +79,7 @@ def group_datasets(names, root, general_root=None):
             paths = [bench.data_path(root, general_root) for bench in BENCHMARKS if bench.group == group]
         elif evaluation_group(group) == 'ALL_GRC':
             paths = source_paths(public / 'ALL_GRC', group)
-        elif group == 'ALL_ANTGROUP':
+        elif group == 'ALL_DOMAIN':
             folder = existing_case_path(public / group)
             if folder is None:
                 raise ValueError('缺少评测目录：' + str(public / group))
@@ -87,7 +87,7 @@ def group_datasets(names, root, general_root=None):
                      if path.name not in {'manifest.json', 'conversion.json', 'catalog.json', 'taxonomy.json'}
                      and (path.parent.name.casefold() != 'finriskatlas' or path.name == 'iid-holdout-209.json')]
             if not any(path.name == 'iid-holdout-209.json' for path in paths):
-                raise ValueError('ALL_ANTGROUP 缺少 iid-holdout-209.json')
+                raise ValueError('ALL_DOMAIN 缺少 iid-holdout-209.json')
         else:
             raise ValueError('该分组需要正式评测目录：' + group)
         for path in paths:

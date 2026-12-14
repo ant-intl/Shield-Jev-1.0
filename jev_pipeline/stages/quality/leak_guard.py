@@ -1,4 +1,4 @@
-"""Q2 anti-leakage barrier: blake2b-64 exact index across ALL_GRC + GENERAL + antgroup_bench/jev."""
+"""Q2 anti-leakage barrier: blake2b-64 exact index across ALL_GRC + GENERAL + domain benchmark suites."""
 
 
 from __future__ import annotations
@@ -226,7 +226,7 @@ register_plugin(
     PluginSpec(
         stage='quality',
         name='leak_guard',
-        description='Q2 anti-leakage barrier indexing ALL_GRC + GENERAL + antgroup_bench/jev (blake2b-64).',
+        description='Q2 anti-leakage barrier indexing ALL_GRC + GENERAL + domain benchmark suites (blake2b-64).',
         describe=_describe,
         validate=_validate,
         run=_run,

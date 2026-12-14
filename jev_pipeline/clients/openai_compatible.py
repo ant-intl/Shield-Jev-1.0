@@ -1,18 +1,16 @@
-"""AntChat API client supporting Kimi-K3.1-Pro (text v1 + multimodal v2).
+"""OpenAI-compatible LLM API client (text + multimodal) for synthesis and evaluation.
 
 Protocol reference:
-  POST <JEV_LLM_BASE_URL>/v1/chat/completions
+  POST <JEV_LLM_BASE_URL>  (e.g. https://api.openai.com/v1/chat/completions)
   Headers:
     Content-Type: application/json
     Authorization: Bearer <API_KEY>
-    SOFA-TraceId: <trace_id>
-    SOFA-RpcId: <rpc_id>
   Body:
-    {"model": "Kimi-K3.1-Pro", "messages": [...], "stream": false}
+    {"model": "<model>", "messages": [...], "stream": false}
 
 Security:
   API keys are read from environment variables (default: JEV_LLM_API_KEY or
-  ANTCHAT_API_KEY) or passed explicitly at runtime — never hardcoded in code.
+  OPENAI_API_KEY) or passed explicitly at runtime — never hardcoded in code.
 """
 
 
@@ -31,22 +29,20 @@ import time
 from typing import Any, Callable
 import urllib.error
 import urllib.request
-import uuid
 
-DEFAULT_ANTCHAT_BASE_URL = os.environ.get('JEV_LLM_BASE_URL', 'https://api.openai.com/v1/chat/completions')
-DEFAULT_ANTCHAT_MODEL = 'Kimi-K3.1-Pro'
-DEFAULT_API_KEY_ENVS = ('JEV_LLM_API_KEY', 'ANTCHAT_API_KEY')
+DEFAULT_LLM_BASE_URL = os.environ.get('JEV_LLM_BASE_URL', 'https://api.openai.com/v1/chat/completions')
+DEFAULT_LLM_MODEL = os.environ.get('JEV_LLM_MODEL', 'gpt-4o')
+DEFAULT_API_KEY_ENVS = ('JEV_LLM_API_KEY', 'OPENAI_API_KEY')
 RETRYABLE_HTTP_CODES = frozenset({408, 429, 500, 502, 503, 504})
 
 
 @dataclass
-class AntChatConfig:
-    base_url: str = DEFAULT_ANTCHAT_BASE_URL
-    model: str = DEFAULT_ANTCHAT_MODEL
+class LLMClientConfig:
+    base_url: str = DEFAULT_LLM_BASE_URL
+    model: str = DEFAULT_LLM_MODEL
     api_key: str | None = None
     api_key_env: str = 'JEV_LLM_API_KEY'
-    sofa_trace_id: str | None = None
-    sofa_rpc_id: str = '0.1'
+    extra_headers: dict[str, str] = field(default_factory=dict)
     timeout_seconds: float = 120.0
     max_retries: int = 4
     retry_base_seconds: float = 1.5
@@ -56,15 +52,14 @@ class AntChatConfig:
     extra_body: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_dict(cls, cfg: dict[str, Any] | None) -> 'AntChatConfig':
+    def from_dict(cls, cfg: dict[str, Any] | None) -> 'LLMClientConfig':
         cfg = cfg or {}
         return cls(
-            base_url=str(cfg.get('base_url', DEFAULT_ANTCHAT_BASE_URL)),
-            model=str(cfg.get('model', DEFAULT_ANTCHAT_MODEL)),
+            base_url=str(cfg.get('base_url', DEFAULT_LLM_BASE_URL)),
+            model=str(cfg.get('model', DEFAULT_LLM_MODEL)),
             api_key=cfg.get('api_key'),
             api_key_env=str(cfg.get('api_key_env', 'JEV_LLM_API_KEY')),
-            sofa_trace_id=cfg.get('sofa_trace_id'),
-            sofa_rpc_id=str(cfg.get('sofa_rpc_id', '0.1')),
+            extra_headers={str(k): str(v) for k, v in (cfg.get('extra_headers') or {}).items()},
             timeout_seconds=float(cfg.get('timeout_seconds', 120.0)),
             max_retries=int(cfg.get('max_retries', 4)),
             retry_base_seconds=float(cfg.get('retry_base_seconds', 1.5)),
@@ -82,7 +77,7 @@ class AntChatConfig:
             if val and val.strip():
                 return val.strip()
         raise RuntimeError(
-            f'Missing AntChat API key: set environment variable {self.api_key_env!r} '
+            f'Missing LLM API key: set environment variable {self.api_key_env!r} '
             f'(or one of {DEFAULT_API_KEY_ENVS}) before calling {self.model}.'
         )
 
@@ -104,10 +99,10 @@ def make_multimodal_message(
     text: str,
     image_urls: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Build AntChat multimodal content list (image_url is a direct URL or data URI string)."""
+    """Build OpenAI-compatible multimodal content list (image_url is a URL or data URI)."""
     parts: list[dict[str, Any]] = []
     for img in image_urls or []:
-        parts.append({'type': 'image_url', 'image_url': img})
+        parts.append({'type': 'image_url', 'image_url': {'url': img}})
     parts.append({'type': 'text', 'text': text})
     return {'role': role, 'content': parts}
 
@@ -121,7 +116,6 @@ def extract_json_block(text: str) -> Any:
     try:
         return json.loads(cleaned)
     except json.JSONDecodeError:
-        # Fallback: locate outermost {...} or [...]
         start_obj = cleaned.find('{')
         start_arr = cleaned.find('[')
         candidates = [i for i in (start_obj, start_arr) if i >= 0]
@@ -134,16 +128,16 @@ def extract_json_block(text: str) -> Any:
         return json.loads(cleaned[start : end + 1])
 
 
-class AntChatClient:
-    """Thread-safe AntChat HTTP client with SOFA trace headers, retries, and usage accounting."""
+class OpenAICompatibleClient:
+    """Thread-safe OpenAI-compatible HTTP client with retries and usage accounting."""
 
     def __init__(
         self,
-        config: AntChatConfig | dict[str, Any] | None = None,
+        config: LLMClientConfig | dict[str, Any] | None = None,
         *,
         transport: Callable[[str, dict[str, str], dict[str, Any], float], dict[str, Any]] | None = None,
     ) -> None:
-        self.config = config if isinstance(config, AntChatConfig) else AntChatConfig.from_dict(config)
+        self.config = config if isinstance(config, LLMClientConfig) else LLMClientConfig.from_dict(config)
         self._transport = transport or self._urllib_post_json
         self._lock = threading.Lock()
         self.stats: dict[str, int] = {
@@ -155,16 +149,16 @@ class AntChatClient:
             'total_tokens': 0,
         }
 
-    def _build_headers(self, *, trace_id: str | None = None, rpc_id: str | None = None) -> dict[str, str]:
+    def _build_headers(self, *, request_id: str | None = None) -> dict[str, str]:
         api_key = self.config.resolve_api_key()
-        tid = trace_id or self.config.sofa_trace_id or uuid.uuid4().hex
-        rid = rpc_id or self.config.sofa_rpc_id or '0.1'
-        return {
+        headers = {
             'Content-Type': 'application/json',
             'Authorization': f'Bearer {api_key}',
-            'SOFA-TraceId': tid,
-            'SOFA-RpcId': rid,
+            **self.config.extra_headers,
         }
+        if request_id:
+            headers['X-Request-Id'] = request_id
+        return headers
 
     def build_payload(
         self,
@@ -190,9 +184,10 @@ class AntChatClient:
         merged_extra = {**self.config.extra_body, **(extra_body or {})}
         payload.update(merged_extra)
         use_thinking = self.config.thinking if thinking is None else bool(thinking)
-        ctk = dict(payload.get('chat_template_kwargs') or {})
-        ctk.setdefault('thinking', use_thinking)
-        payload['chat_template_kwargs'] = ctk
+        if use_thinking or 'chat_template_kwargs' in payload:
+            ctk = dict(payload.get('chat_template_kwargs') or {})
+            ctk.setdefault('thinking', use_thinking)
+            payload['chat_template_kwargs'] = ctk
         return payload
 
     @staticmethod
@@ -216,8 +211,7 @@ class AntChatClient:
         temperature: float | None = None,
         max_tokens: int | None = None,
         thinking: bool | None = None,
-        trace_id: str | None = None,
-        rpc_id: str | None = None,
+        request_id: str | None = None,
         extra_body: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         payload = self.build_payload(
@@ -228,7 +222,7 @@ class AntChatClient:
             thinking=thinking,
             extra_body=extra_body,
         )
-        headers = self._build_headers(trace_id=trace_id, rpc_id=rpc_id)
+        headers = self._build_headers(request_id=request_id)
 
         last_err: Exception | None = None
         for attempt in range(self.config.max_retries + 1):
@@ -258,13 +252,13 @@ class AntChatClient:
             delay = self.config.retry_base_seconds * (2 ** attempt) * (0.75 + 0.5 * random.random())
             time.sleep(delay)
 
-        raise RuntimeError(f'AntChat request failed after retries: {last_err}')
+        raise RuntimeError(f'LLM request failed after retries: {last_err}')
 
     @staticmethod
     def extract_text(response: dict[str, Any]) -> str:
         choices = response.get('choices') or []
         if not choices:
-            raise ValueError(f'AntChat response missing choices: {response}')
+            raise ValueError(f'LLM response missing choices: {response}')
         msg = choices[0].get('message') or {}
         content = msg.get('content', '')
         if isinstance(content, list):
@@ -300,68 +294,73 @@ class AntChatClient:
         """
         out_path = Path(output_jsonl)
         out_path.parent.mkdir(parents=True, exist_ok=True)
+
         done_ids: set[str] = set()
         if resume and out_path.is_file():
-            with out_path.open('r', encoding='utf-8') as stream:
-                for line in stream:
-                    if not line.strip():
+            with out_path.open('r', encoding='utf-8') as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
                         continue
-                    row = json.loads(line)
-                    if row.get('status') == 'ok' and row.get('request_id'):
-                        done_ids.add(str(row['request_id']))
+                    try:
+                        rec = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if rec.get('status') == 'ok' and 'request_id' in rec:
+                        done_ids.add(str(rec['request_id']))
 
         pending = [it for it in items if str(it['request_id']) not in done_ids]
         write_lock = threading.Lock()
-        completed = 0
+        succeeded = 0
         failed = 0
 
-        def _worker(item: dict[str, Any]) -> dict[str, Any]:
-            rid = str(item['request_id'])
+        def _run_one(item: dict[str, Any]) -> dict[str, Any]:
+            req_id = str(item['request_id'])
             try:
                 resp = self.chat(
                     item['messages'],
+                    model=item.get('model'),
                     temperature=item.get('temperature', temperature),
                     max_tokens=item.get('max_tokens', max_tokens),
+                    thinking=item.get('thinking'),
+                    request_id=req_id,
+                    extra_body=item.get('extra_body'),
                 )
-                text = self.extract_text(resp)
-                finish_reason = (resp.get('choices') or [{}])[0].get('finish_reason')
-                if not text.strip() and finish_reason == 'length':
-                    raise RuntimeError('Empty content due to max_tokens exhausted by reasoning_content')
                 return {
-                    'request_id': rid,
+                    'request_id': req_id,
                     'status': 'ok',
-                    'model': self.config.model,
-                    'finish_reason': finish_reason,
-                    'text': text,
+                    'content': self.extract_text(resp),
+                    'reasoning': self.extract_reasoning(resp),
                     'usage': resp.get('usage') or {},
+                    'meta': item.get('meta') or {},
                 }
             except Exception as exc:  # noqa: BLE001
                 return {
-                    'request_id': rid,
+                    'request_id': req_id,
                     'status': 'error',
-                    'model': self.config.model,
-                    'error': str(exc),
+                    'error': f'{type(exc).__name__}: {exc}',
+                    'meta': item.get('meta') or {},
                 }
 
-        mode = 'a' if resume and out_path.is_file() else 'w'
-        with out_path.open(mode, encoding='utf-8') as stream:
-            with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-                futures = [pool.submit(_worker, it) for it in pending]
+        mode = 'a' if resume else 'w'
+        with out_path.open(mode, encoding='utf-8') as out_f:
+            with ThreadPoolExecutor(max_workers=max(1, int(workers))) as pool:
+                futures = [pool.submit(_run_one, it) for it in pending]
                 for fut in as_completed(futures):
-                    res = fut.result()
-                    if res['status'] == 'ok':
-                        completed += 1
+                    rec = fut.result()
+                    if rec['status'] == 'ok':
+                        succeeded += 1
                     else:
                         failed += 1
                     with write_lock:
-                        stream.write(json.dumps(res, ensure_ascii=False) + '\n')
-                        stream.flush()
+                        out_f.write(json.dumps(rec, ensure_ascii=False) + '\n')
+                        out_f.flush()
 
         return {
-            'output_jsonl': str(out_path),
             'total_items': len(items),
-            'resumed_cached': len(done_ids),
-            'completed_now': completed,
-            'failed_now': failed,
-            'stats': dict(self.stats),
+            'resumed_ok': len(done_ids),
+            'newly_succeeded': succeeded,
+            'newly_failed': failed,
+            'output_jsonl': str(out_path),
+            'client_stats': dict(self.stats),
         }

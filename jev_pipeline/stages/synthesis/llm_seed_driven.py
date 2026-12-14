@@ -1,11 +1,11 @@
-"""Path B synthesis plugin: Grounded Seed -> Spec Card -> AntChat (Kimi-K3.1-Pro) -> v1 JSONL."""
+"""Path B synthesis plugin: Grounded Seed -> Spec Card -> OpenAI-compatible LLM -> v1 JSONL."""
 
 
 from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from ...clients.antchat import AntChatClient, extract_json_block, make_text_message
+from ...clients.openai_compatible import OpenAICompatibleClient, extract_json_block, make_text_message
 from ...io_utils import iter_jsonl, write_json_atomic, write_jsonl_atomic
 from ...registry import PluginSpec, register_plugin
 from ...schemas.records import build_metadata, ensure_v1_record
@@ -101,7 +101,7 @@ def _run(params: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     workers = int(params.get('workers', 8))
 
     llm_cfg = {**(ctx.get('llm_api') or {}), **(params.get('llm_api') or {})}
-    client = params.get('_client') or AntChatClient(llm_cfg)
+    client = params.get('_client') or OpenAICompatibleClient(llm_cfg)
 
     seeds: list[dict[str, Any]] = []
     for idx, row in enumerate(iter_jsonl(seed_path)):
@@ -198,7 +198,7 @@ register_plugin(
     PluginSpec(
         stage='synthesis',
         name='llm_seed_driven',
-        description='Grounded seed-driven synthesis via AntChat (Kimi-K3.1-Pro) with E2E composite templates.',
+        description='Grounded seed-driven synthesis via OpenAI-compatible LLM API with E2E composite templates.',
         describe=_describe,
         validate=_validate,
         run=_run,

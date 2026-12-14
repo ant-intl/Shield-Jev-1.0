@@ -33,8 +33,8 @@ def task_classifier(recipe):
                 or meta.get('original_record_fields', {}).get('task_id') or meta.get('sampling_task')
                 or meta.get('task') or meta.get('category') or 'unspecified')
         source = row.get('source_id') or meta.get('source_meta', {}).get('source_id') or entry['source']
-        if family == 'ant' and '/data/jev/antgroup/' in entry['path']:
-            source = 'antgroup/' + str(Path(entry['path']).parent).split('/data/jev/antgroup/', 1)[1]
+        if family == 'domain' and '/data/jev/domain/' in entry['path']:
+            source = 'domain/' + str(Path(entry['path']).parent).split('/data/jev/domain/', 1)[1]
         if family == 'multi_choice.synthetic':
             task = meta['family']
         question = str(meta.get('question_id') or row.get('question_key') or '')

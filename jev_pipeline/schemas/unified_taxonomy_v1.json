@@ -2959,7 +2959,7 @@
       "supply_strategy_v1": "Path_B(主力合成)+L1L3精捞",
       "path_b_synth_target_v1": 2000,
       "v1_benchmarks": [
-        "InternalLegalClassification",
+        "LegalClassification",
         "LexGLUE"
       ],
       "v1_ood_benchmarks": [
@@ -3550,7 +3550,7 @@
       "bench_rows": 665,
       "bench_9b": 52.2,
       "e2e": "链路2-法规合规",
-      "bench_alias": "InternalLegalClassification"
+      "bench_alias": "LegalClassification"
     },
     {
       "source": "doccls_remit/text",

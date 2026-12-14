@@ -131,61 +131,10 @@ def bundle(config, deployment):
         'runtime_archive': str(runtime_archive), 'runtime_sha256': file_sha(runtime_archive),
         'fixture': str(Path(config['output_dir']) / 'verification/batch-numerics.json'),
         'fixture_sha256': file_sha(Path(config['output_dir']) / 'verification/batch-numerics.json'),
-        **{key: deployment[key] for key in ('image', 'user_number', 'resource_project', 'dima',
-                                           'data_store', 'resources', 'gpu_name')}}
+        **{key: deployment[key] for key in ('image', 'data_store', 'resources', 'gpu_name') if key in deployment}}
     write_json(root / 'admission.json', value)
     print(json.dumps({'event': 'bundle_ready', 'runtime_bytes': runtime_archive.stat().st_size,
         'source_files': len(source['source_files']), 'manifest': str(root / 'admission.json')}, ensure_ascii=False), flush=True)
-
-
-def submit_package(builder, source, *, dima):
-    from training.runtime.sdk_package import submit_package as submit
-    return submit(builder, source, dima=dima)
-
-
-def resubmit_package(configuration, snapshot, prior_id, dima, *, command=None):
-    from training.runtime.sdk_package import build_job, job_status
-    configuration = Path(configuration).resolve()
-    path = configuration.with_suffix('.submission.json')
-    with path.with_suffix('.lock').open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        pending = path.with_suffix('.submitting.json')
-        if pending.exists():
-            raise RuntimeError(f'历史作业提交状态待核实：{pending}')
-        previous = read_json(path)
-        if str(previous['record_id']) != str(prior_id):
-            raise ValueError('此任务已有新的提交回执')
-        if job_status(prior_id) not in ('failed', 'killed'):
-            raise ValueError('只有已终止的失败任务可以重新提交')
-        config = read_json(configuration)
-        source = read_json(snapshot)
-        root = Path(source['source_root'])
-        env = dict(previous.get('envs') or config['envs'])
-        command = command or previous.get('command') or config['command']
-        if not env.get('NLL_SOURCE'):
-            project = str(Path(config['main_file']).parents[3])
-            original = 'cd ' + project + ';'
-            if command.count(original) != 1:
-                raise ValueError('未识别冻结作业的源码目录')
-            command = command.replace(original, 'export PYTHONPATH="$NLL_SOURCE" SHIELD_JEV_SOURCE_ROOT="$NLL_SOURCE"; cd "$NLL_SOURCE";')
-        mount = next(Path(store['mount_point']) for store in config['data_stores']
-                     if root.resolve().is_relative_to(Path(store['mount_point']).resolve()))
-        env['NLL_SOURCE'] = str(mount / root.resolve().relative_to(mount.resolve()))
-        config.update(source_root=str(root), main_file=str(root/'training/data/difficulty/batched.py'),
-                      target_dir_name=str(Path(config['target_dir_name']) / ('after-' + str(prior_id))),
-                      command=command, envs=env)
-        builder = build_job(config)
-        write_json(pending, {'name': config['name'], 'previous_record_id': str(prior_id)})
-        record, _ = submit_package(builder, source, dima=dima)
-        if not record:
-            raise RuntimeError('平台未返回作业编号')
-        receipt = dict(previous, record_id=str(record), configuration=str(configuration), command=command,
-                       envs=env, source_root=env['NLL_SOURCE'], source_archive_sha256=source['source_sha256'],
-                       previous_submission=previous)
-        write_json(path, receipt)
-        pending.unlink()
-        print('SUBMITTED', configuration.name, record, flush=True)
-        return receipt
 
 
 def plan(config, shards, deployment):

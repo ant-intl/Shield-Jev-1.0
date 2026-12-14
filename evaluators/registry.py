@@ -69,7 +69,7 @@ BENCHMARKS = (
     Benchmark("CodeJudgeBench", "benchmarks/CodeJudgeBench/codejudgebench.json", "CodeJudgeBenchEvaluator"),
     Benchmark("CriticBench", "benchmarks/CriticBench/criticbench.json", "CriticBenchEvaluator"),
     Benchmark("FinRiskAtlas", "benchmarks/FinRiskAtlas/finriskatlas.json", "FinRiskAtlasEvaluator",
-              group="ALL_ANTGROUP"),
+              group="ALL_DOMAIN"),
     Benchmark("JudgeBench", "benchmarks/JudgeBench/judgebench.json", "JudgeBenchEvaluator"),
     Benchmark("JudgeLM", "benchmarks/JudgeLM/judgelm.json", "JudgeLMEvaluator"),
     Benchmark("JudgerBench-Chatbot-Arena", "benchmarks/JudgerBench-Chatbot-Arena/judgerbench_chatbot_arena.json", "JudgerBenchChatbotArenaEvaluator"),
@@ -86,8 +86,8 @@ BENCHMARKS = (
 # Keep its reader registered for historical results and an explicit future request.
 OPTIONAL_BENCHMARKS = (
     Benchmark("Math500", "benchmark/general/math500.json", "Math500Evaluator", "generation", group=None),
-    Benchmark("InternalLegalClassification", "legal_classification/legal_classification.json",
-              "InternalLegalClassificationEvaluator", group="ALL_ANTGROUP"),
+    Benchmark("LegalClassification", "legal_classification/legal_classification.json",
+              "LegalClassificationEvaluator", group="ALL_DOMAIN"),
 )
 REGISTERED_BENCHMARKS = BENCHMARKS + OPTIONAL_BENCHMARKS
 
@@ -113,7 +113,7 @@ def benchmark_for_path(path):
     normalized = str(path).replace("\\", "/").rstrip("/")
     parts = Path(normalized).parts
     # Namespaces keep GRC/CMMLU distinct from the independent GENERAL CMMLU.
-    for group in ("ALL_GRC", "ALL_FINANCE", "ALL_LAW", "ALL_ANTGROUP"):
+    for group in ("ALL_GRC", "ALL_FINANCE", "ALL_LAW", "ALL_DOMAIN"):
         positions = [index for index, part in enumerate(parts) if part.casefold() == group.casefold()]
         if not positions:
             continue
@@ -124,7 +124,7 @@ def benchmark_for_path(path):
         source = tail[-2]
         if group in DOMAIN_GROUP_SOURCES:
             group = 'ALL_GRC'
-        if group == "ALL_ANTGROUP" and normalize_name(source) in ("finriskatlas", "legalclassification"):
+        if group == "ALL_DOMAIN" and normalize_name(source) in ("finriskatlas", "legalclassification"):
             break
         return Benchmark(group + "::" + source, normalized, "NormalizedBenchmarkEvaluator",
                          group=group, source_name=source)

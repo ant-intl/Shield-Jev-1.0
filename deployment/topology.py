@@ -1,4 +1,4 @@
-"""Resolve AI Studio's node-level rendezvous into torchrun arguments."""
+"""Resolve cluster node-level rendezvous (MASTER_ADDR/PORT or TF_CONFIG) into torchrun arguments."""
 import argparse
 import json
 import os
