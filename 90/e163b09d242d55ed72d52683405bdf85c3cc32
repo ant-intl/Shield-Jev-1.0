@@ -1,0 +1,54 @@
+.env.example
+  h_1bce502269b3b9 1-17
+.gitignore
+  h_1bce502269b3b9 7-11,13-14,19
+README.md
+  h_1bce502269b3b9 17,169
+configs/pipeline_512k_27b.json
+  h_1bce502269b3b9 15
+configs/pipeline_512k_9b.json
+  h_1bce502269b3b9 15
+configs/shield_jev_27b_arm26.json
+  h_1bce502269b3b9 2
+configs/shield_jev_9b_arm23.json
+  h_1bce502269b3b9 2
+deployment/topology.py
+  h_1bce502269b3b9 1
+evaluators/groups.py
+  h_1bce502269b3b9 6,82,90
+evaluators/legal_classification.py
+  h_1bce502269b3b9 1,5-6,11
+evaluators/registry.py
+  h_1bce502269b3b9 72,89-90,116,127
+evaluators/unified_report.py
+  h_1bce502269b3b9 254-255
+jev_pipeline/clients/__init__.py
+  h_1bce502269b3b9 5-9,17-20
+jev_pipeline/clients/openai_compatible.py
+  h_1bce502269b3b9 1,4,9,13,33-35,40-42,45,55,58-59,62,80,102,105,131-132,136,140,152,154,157,159-161,187-190,214,225,255,261,297,300-307,309-310,314,317-318,322,325-327,330,332-333,335,339,341-342,345-348,350-352,356-357,361-365
+jev_pipeline/schemas/unified_taxonomy_v1.json
+  h_1bce502269b3b9 2962,3553
+jev_pipeline/stages/quality/leak_guard.py
+  h_1bce502269b3b9 1,229
+jev_pipeline/stages/synthesis/llm_seed_driven.py
+  h_1bce502269b3b9 1,8,104,201
+training/data/difficulty/fleet/prepare.py
+  h_1bce502269b3b9 134
+training/data/difficulty/runner.py
+  h_1bce502269b3b9 267
+training/data/mixture/task_types.py
+  h_1bce502269b3b9 36-37
+training/data/storage.py
+  h_1bce502269b3b9 17-19,82,106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "90e163b09d242d55ed72d52683405bdf85c3cc32",
+  "prompts": {},
+  "humans": {
+    "h_1bce502269b3b9": {
+      "author": "钟点 <suyang.zsy@ant-intl.com>"
+    }
+  }
+}
